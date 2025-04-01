@@ -221,11 +221,11 @@ CREATE TABLE Maintenance_Record (
         ON DELETE CASCADE
 );
 
-INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2025-02-10', 'YYYY-MM-DD'), 'Amazon');
-INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2025-01-15', 'YYYY-MM-DD'), 'Microsoft');
-INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2024-11-18', 'YYYY-MM-DD'), 'Apple');
-INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2024-12-30', 'YYYY-MM-DD'), 'Dell');
-INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2025-01-25', 'YYYY-MM-DD'), 'Acer');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2023-06-10', 'YYYY-MM-DD'), 'Amazon');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2022-09-05', 'YYYY-MM-DD'), 'Microsoft');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2023-11-12', 'YYYY-MM-DD'), 'Apple');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2019-07-22', 'YYYY-MM-DD'), 'Dell');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2023-05-14', 'YYYY-MM-DD'), 'Acer');
 
 INSERT INTO Rack (rack_size) VALUES (36);
 INSERT INTO Rack (rack_size) VALUES (48);
@@ -238,17 +238,34 @@ INSERT INTO Rack (rack_size) VALUES (60);
 INSERT INTO Rack (rack_size) VALUES (24);
 INSERT INTO Rack (rack_size) VALUES (48);
 
-INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Replaced power supply', 'power supply', TO_DATE('2025-02-10', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Replaced power supply', 'power_supply', TO_DATE('2025-02-10', 'YYYY-MM-DD'));
 INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Updated firmware', 'firmware', TO_DATE('2025-01-15', 'YYYY-MM-DD'));
-INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Cleaned and tested', 'hardware', TO_DATE('2024-11-18', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Cleaned and tested', 'firmware', TO_DATE('2024-11-18', 'YYYY-MM-DD'));
 INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Replaced cooling fan', 'cooling fan', TO_DATE('2024-12-30', 'YYYY-MM-DD'));
-INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Installed new storage drive', 'storage drive', TO_DATE('2025-01-25', 'YYYY-MM-DD'));   
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Installed new storage drive', 'storage drive', TO_DATE('2023-12-20', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Routine check and firmware update', 'firmware', TO_DATE('2024-06-13', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Replaced power supply unit', 'power supply', TO_DATE('2022-10-14', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Updated network configurations', 'network', TO_DATE('2024-12-25', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Decommissioned and removed', 'storage drive', TO_DATE('2024-07-30', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Cleaned and tested hardware', 'hardware', TO_DATE('2025-02-01', 'YYYY-MM-DD'));
 
-INSERT INTO WorksIn (job_title, department) VALUES ('Manager', 'Operations');
-INSERT INTO WorksIn (job_title, department) VALUES ('Engineer', 'Engineering');
-INSERT INTO WorksIn (job_title, department) VALUES ('Engineer', 'Engineering');
-INSERT INTO WorksIn (job_title, department) VALUES ('Supervisor', 'HR');
-INSERT INTO WorksIn (job_title, department) VALUES ('Supervisor', 'HR');
+INSERT INTO WorksIn (job_title, department) VALUES ('Main Branch Manager', 'Operations');
+INSERT INTO WorksIn (job_title, department) VALUES ('Main Branch Engineer', 'Engineering');
+INSERT INTO WorksIn (job_title, department) VALUES ('Lower Mainland Engineer', 'Engineering');
+INSERT INTO WorksIn (job_title, department) VALUES ('Lower Mainland Supervisor', 'HR');
+INSERT INTO WorksIn (job_title, department) VALUES ('East Branch Supervisor', 'HR');
+INSERT INTO WorksIn (job_title, department) VALUES ('East Branch Engineer', 'Engineering');
+INSERT INTO WorksIn (job_title, department) VALUES ('Central Branch Engineer', 'Engineering');
+INSERT INTO WorksIn (job_title, department) VALUES ('North Branch Engineer', 'Engineering');
+INSERT INTO WorksIn (job_title, department) VALUES ('Main Branch Technician', 'Technical');
+INSERT INTO WorksIn (job_title, department) VALUES ('Lower Mainland Technician', 'Technical');
+INSERT INTO WorksIn (job_title, department) VALUES ('East Branch Technician', 'Technical');
+INSERT INTO WorksIn (job_title, department) VALUES ('Central Branch Technician', 'Technical');
+INSERT INTO WorksIn (job_title, department) VALUES ('North Branch Technician', 'Technical');
+INSERT INTO WorksIn (job_title, department) VALUES ('Main Branch Recruiter', 'HR');
+INSERT INTO WorksIn (job_title, department) VALUES ('Central Branch Recruiter', 'HR');
+INSERT INTO WorksIn (job_title, department) VALUES ('North Branch Analyst', 'Analytics');
+INSERT INTO WorksIn (job_title, department) VALUES ('Lower Mainland Analyst', 'Analytics');
 
 INSERT INTO Users (username, password, access_level) VALUES ('admin', 'secure123', 1);
 INSERT INTO Users (username, password, access_level) VALUES ('techmaster', 'password1', 2);
@@ -308,24 +325,23 @@ INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('
 INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Decommissioned', TO_DATE('2024-12-10', 'YYYY-MM-DD'), TO_DATE('2019-07-22', 'YYYY-MM-DD'), 4);
 INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2025-02-01', 'YYYY-MM-DD'), TO_DATE('2023-05-14', 'YYYY-MM-DD'), 5);
 
-INSERT INTO Employees (job_title, branch_id) VALUES ('Manager', 1);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Manager', 2);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Manager', 3);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Manager', 4);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Manager', 5);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Engineer', 3);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Engineer', 1);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Engineer', 2);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Engineer', 3);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Technician', 1);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Technician', 2);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Technician', 3);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Technician', 4);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Technician', 5);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Recruiter', 1);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Recruiter', 4);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Analyst', 5);
-INSERT INTO Employees (job_title, branch_id) VALUES ('Analyst', 2);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Main Branch Manager', 1);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Main Branch Engineer', 1);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Lower Mainland Engineer', 2);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Lower Mainland Supervisor', 2);
+INSERT INTO Employees (job_title, branch_id) VALUES ('East Branch Supervisor', 3);
+INSERT INTO Employees (job_title, branch_id) VALUES ('East Branch Engineer', 3);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Central Branch Engineer', 4);
+INSERT INTO Employees (job_title, branch_id) VALUES ('North Branch Engineer', 5);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Main Branch Technician', 1);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Lower Mainland Technician', 2);
+INSERT INTO Employees (job_title, branch_id) VALUES ('East Branch Technician', 3);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Central Branch Technician', 4);
+INSERT INTO Employees (job_title, branch_id) VALUES ('North Branch Technician', 5);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Main Branch Recruiter', 1);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Central Branch Recruiter', 4);
+INSERT INTO Employees (job_title, branch_id) VALUES ('North Branch Analyst', 5);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Lower Mainland Analyst', 2);
 
 INSERT INTO works_on (asset_id, employee_id) VALUES (1, 1);
 INSERT INTO works_on (asset_id, employee_id) VALUES (2, 2);
