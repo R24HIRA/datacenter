@@ -1,74 +1,108 @@
-CREATE TABLE Branch (
-    branch_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name VARCHAR(255),
-    location VARCHAR(255),
-    UNIQUE (name, location)
-);
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE has_access CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Data_Cables CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Power_Cables CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Cabling CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Users CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE WorksIn CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE DateUpdated CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Maintenance_Record CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Employees CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Rack_Asset CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Rack CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Power_Source CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE works_on CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Installer CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Asset CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE Branch CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END;
+/
 
 CREATE TABLE Installer (
     install_date DATE PRIMARY KEY,
     supplier VARCHAR(255)
 );
 
-CREATE TABLE Asset (
-    asset_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    status VARCHAR(50),
-    last_service_date DATE,
-    install_date DATE,
-    branch_id INTEGER NOT NULL,
-    FOREIGN KEY (branch_id) REFERENCES Branch(branch_id) ON DELETE CASCADE,
-    FOREIGN KEY (install_date) REFERENCES Installer(install_date) ON DELETE CASCADE
-);
-
-CREATE TABLE Employees (
-    employee_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    job_title VARCHAR(255),
-    branch_id INTEGER,
-    FOREIGN KEY (branch_id) REFERENCES Branch(branch_id) ON DELETE CASCADE
-);
-
-CREATE TABLE WorksIn (
-    job_title VARCHAR(255) PRIMARY KEY,
-    department VARCHAR(255)
-);
-
-CREATE TABLE works_on (
-    asset_id INTEGER,
-    employee_id INTEGER,
-    PRIMARY KEY (asset_id, employee_id),
-    FOREIGN KEY (asset_id) REFERENCES Asset(asset_id) ON DELETE CASCADE,
-    FOREIGN KEY (employee_id) REFERENCES Employees(employee_id) ON DELETE CASCADE
-);
-
-CREATE TABLE Power_Source (
-    asset_id INTEGER PRIMARY KEY,
-    current_rating INTEGER,
-    power_source_type VARCHAR(255),
-    voltage INTEGER,
-    FOREIGN KEY (asset_id) REFERENCES Asset(asset_id) ON DELETE CASCADE
-);
-
 CREATE TABLE Rack (
     rack_location INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     rack_size INTEGER
-);
-
-CREATE TABLE Rack_Asset (
-    asset_id INTEGER PRIMARY KEY,
-    rack_location INTEGER NOT NULL,
-    section_on_rack VARCHAR(255),
-    power_source_id INTEGER NOT NULL,
-    FOREIGN KEY (rack_location) REFERENCES Rack(rack_location) ON DELETE CASCADE,
-    FOREIGN KEY (asset_id) REFERENCES Asset(asset_id) ON DELETE CASCADE,
-    FOREIGN KEY (power_source_id) REFERENCES Power_Source(asset_id) ON DELETE CASCADE
-);
-
-CREATE TABLE Maintenance_Record (
-    record_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    update_specs VARCHAR(255),
-    asset_maintained VARCHAR(255),
-    employee_id INTEGER NOT NULL,
-    FOREIGN KEY (employee_id) REFERENCES Employees(employee_id) ON DELETE CASCADE
 );
 
 CREATE TABLE DateUpdated (
@@ -78,10 +112,21 @@ CREATE TABLE DateUpdated (
     PRIMARY KEY (update_specs, asset_maintained)
 );
 
+CREATE TABLE WorksIn (
+    job_title VARCHAR(255) PRIMARY KEY,
+    department VARCHAR(255)
+);
+
 CREATE TABLE Users (
     username VARCHAR(255) PRIMARY KEY,
     password VARCHAR(255),
     access_level INTEGER
+);
+
+CREATE TABLE has_access (
+  username VARCHAR(255), 
+  asset_id INTEGER, 
+  PRIMARY KEY (username, asset_id)
 );
 
 CREATE TABLE Cabling (
@@ -89,199 +134,234 @@ CREATE TABLE Cabling (
     length INTEGER
 );
 
+CREATE TABLE Branch (
+    branch_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(255),
+    location VARCHAR(255),
+    UNIQUE (name, location)
+);
+
 CREATE TABLE Power_Cables (
     cable_id INTEGER PRIMARY KEY,
     current_rating INTEGER,
     p_cable_type VARCHAR(255),
-    FOREIGN KEY (cable_id) REFERENCES Cabling(cable_id) ON DELETE CASCADE
+    FOREIGN KEY (cable_id) REFERENCES Cabling(cable_id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE Data_Cables (
     cable_id INTEGER PRIMARY KEY,
     bandwidth INTEGER,
     d_cable_type VARCHAR(255),
-    FOREIGN KEY (cable_id) REFERENCES Cabling(cable_id) ON DELETE CASCADE
+    FOREIGN KEY (cable_id) REFERENCES Cabling(cable_id)
+        ON DELETE CASCADE
 );
 
-CREATE TABLE has_access (
-    username VARCHAR(255), 
-    asset_id INTEGER, 
-    PRIMARY KEY (username, asset_id),
-    FOREIGN KEY (username) REFERENCES Users(username) ON DELETE CASCADE,
-    FOREIGN KEY (asset_id) REFERENCES Asset(asset_id) ON DELETE CASCADE
+CREATE TABLE Asset (
+    asset_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    status VARCHAR(50),
+    last_service_date DATE,
+    install_date DATE,
+    branch_id INTEGER NOT NULL,
+    FOREIGN KEY (branch_id) REFERENCES Branch(branch_id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (install_date) REFERENCES Installer(install_date)
+        ON DELETE CASCADE
 );
 
--- Branch Table
-INSERT INTO Branch (name, location) VALUES
-('Main Branch', 'Toronto'),
-('Lower Mainland', 'Vancouver'),
-('East Branch', 'Montreal'),
-('Central Branch', 'Calgary'),
-('North Branch', 'Edmonton');
+CREATE TABLE Employees (
+    employee_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    job_title VARCHAR(255),
+    branch_id INTEGER,
+    FOREIGN KEY (branch_id) REFERENCES Branch(branch_id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (job_title) REFERENCES WorksIn(job_title)
+        ON DELETE CASCADE
+);
 
--- Employees Table
-INSERT INTO Employees (job_title, branch_id) VALUES
-('Manager', 1),
-('Manager', 2),
-('Manager', 3),
-('Manager', 4),
-('Manager', 5),
-('Engineer', 3),
-('Engineer', 1),
-('Engineer', 2),
-('Engineer', 3),
-('Technician', 1),
-('Technician', 2),
-('Technician', 3),
-('Technician', 4),
-('Technician', 5),
-('Recruiter', 1),
-('Recruiter', 4),
-('Analyst', 5),
-('Analyst', 2);
+CREATE TABLE works_on (
+    asset_id INTEGER,
+    employee_id INTEGER,
+    PRIMARY KEY (asset_id, employee_id),
+    FOREIGN KEY (asset_id) REFERENCES Asset(asset_id)
+        ON DELETE SET NULL,
+    FOREIGN KEY (employee_id) REFERENCES Employees(employee_id)
+        ON DELETE SET NULL
+);
 
--- Asset Table
-INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES
-('Operational', TO_DATE('2025-01-15', 'YYYY-MM-DD'), TO_DATE('2023-06-10', 'YYYY-MM-DD'), 1),
-('Operational', TO_DATE('2024-12-20', 'YYYY-MM-DD'), TO_DATE('2022-09-05', 'YYYY-MM-DD'), 2),
-('Operational', TO_DATE('2025-01-30', 'YYYY-MM-DD'), TO_DATE('2023-11-12', 'YYYY-MM-DD'), 3),
-('Decommissioned', TO_DATE('2024-12-10', 'YYYY-MM-DD'), TO_DATE('2019-07-22', 'YYYY-MM-DD'), 4),
-('Operational', TO_DATE('2024-11-01', 'YYYY-MM-DD'), TO_DATE('2023-05-14', 'YYYY-MM-DD'), 5),
-('Operational', TO_DATE('2025-01-15', 'YYYY-MM-DD'), TO_DATE('2023-06-10', 'YYYY-MM-DD'), 1),
-('Under Maintenance', TO_DATE('2025-02-20', 'YYYY-MM-DD'), TO_DATE('2022-09-05', 'YYYY-MM-DD'), 2),
-('Operational', TO_DATE('2025-01-30', 'YYYY-MM-DD'), TO_DATE('2023-11-12', 'YYYY-MM-DD'), 3),
-('Decommissioned', TO_DATE('2024-12-10', 'YYYY-MM-DD'), TO_DATE('2019-07-22', 'YYYY-MM-DD'), 4),
-('Operational', TO_DATE('2025-02-01', 'YYYY-MM-DD'), TO_DATE('2023-05-14', 'YYYY-MM-DD'), 5);
+CREATE TABLE Power_Source (
+    asset_id INTEGER PRIMARY KEY,
+    current_rating INTEGER,
+    power_source_type VARCHAR(255),
+    voltage INTEGER,
+    FOREIGN KEY (asset_id) REFERENCES Asset(asset_id)
+        ON DELETE CASCADE
+);
 
--- Rack Table
-INSERT INTO Rack (rack_size) VALUES
-(36),
-(48),
-(24),
-(60),
-(60),
-(48),
-(48),
-(60),
-(24),
-(48);
+CREATE TABLE Rack_Asset (
+    asset_id INTEGER PRIMARY KEY,
+    rack_location INTEGER NOT NULL,
+    section_on_rack VARCHAR(255),
+    power_source_id INTEGER NOT NULL,
+    FOREIGN KEY (rack_location) REFERENCES Rack(rack_location)
+        ON DELETE CASCADE,
+    FOREIGN KEY (asset_id) REFERENCES Asset(asset_id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (power_source_id) REFERENCES Power_Source(asset_id)
+);
 
--- Power_Source Table
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES
-(1, 20, 'Grid', 240),
-(2, 30, 'Generator', 220),
-(3, 25, 'Battery', 120),
-(4, 40, 'Solar', 48),
-(5, 15, 'Grid', 240),
-(6, 20, 'Grid', 240),
-(7, 50, 'Generator', 220),
-(8, 18, 'Grid', 48),
-(9, 22, 'Grid', 240),
-(10, 28, 'Solar', 48);
+CREATE TABLE Maintenance_Record (
+    record_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    update_specs VARCHAR(255),
+    asset_maintained VARCHAR(255),
+    employee_id INTEGER NOT NULL,
+    FOREIGN KEY (update_specs, asset_maintained) REFERENCES DateUpdated(update_specs, asset_maintained)
+        ON DELETE CASCADE,
+    FOREIGN KEY (employee_id) REFERENCES Employees(employee_id)
+        ON DELETE CASCADE
+);
 
--- Rack_Asset Table
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES
-(1, 1, 'Top', 1),
-(2, 2, 'Middle', 2),
-(3, 3, 'Bottom', 3),
-(4, 4, 'Middle', 4),
-(5, 5, 'Top', 5),
-(6, 6, 'Bottom', 6),
-(7, 7, 'Middle', 7),
-(8, 8, 'Top', 8),
-(9, 9, 'Middle', 9),
-(10, 10, 'Bottom', 10);
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2025-02-10', 'YYYY-MM-DD'), 'Amazon');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2025-01-15', 'YYYY-MM-DD'), 'Microsoft');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2024-11-18', 'YYYY-MM-DD'), 'Apple');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2024-12-30', 'YYYY-MM-DD'), 'Dell');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2025-01-25', 'YYYY-MM-DD'), 'Acer');
 
--- Maintenance_Record Table
-INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES
-('Replaced power supply', 'power supply', 1), 
-('Updated firmware', 'firmware', 2),                  
-('Cleaned and tested', 'hardware', 3),                
-('Replaced cooling fan', 'cooling fan', 4),                  
-('Installed new storage drive', 'storage drive', 5),           
-('Routine check and firmware update', 'firmware', 1),     
-('Replaced power supply unit', 'power supply', 2),             
-('Updated network configurations', 'network', 3),        
-('Decommissioned and removed', 'storage drive', 4),             
-('Cleaned and tested hardware', 'hardware', 5);
+INSERT INTO Rack (rack_size) VALUES (36);
+INSERT INTO Rack (rack_size) VALUES (48);
+INSERT INTO Rack (rack_size) VALUES (24);
+INSERT INTO Rack (rack_size) VALUES (60);
+INSERT INTO Rack (rack_size) VALUES (60);
+INSERT INTO Rack (rack_size) VALUES (48);
+INSERT INTO Rack (rack_size) VALUES (48);
+INSERT INTO Rack (rack_size) VALUES (60);
+INSERT INTO Rack (rack_size) VALUES (24);
+INSERT INTO Rack (rack_size) VALUES (48);
 
--- DateUpdated Table
-INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES
-('Replaced power supply', 'power supply', TO_DATE('2025-02-10', 'YYYY-MM-DD')),        
-('Updated firmware', 'firmware', TO_DATE('2025-01-15', 'YYYY-MM-DD')),              
-('Cleaned and tested', 'hardware', TO_DATE('2024-11-18', 'YYYY-MM-DD')),            
-('Replaced cooling fan', 'cooling fan', TO_DATE('2024-12-30', 'YYYY-MM-DD')),          
-('Installed new storage drive', 'storage drive', TO_DATE('2025-01-25', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Replaced power supply', 'power supply', TO_DATE('2025-02-10', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Updated firmware', 'firmware', TO_DATE('2025-01-15', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Cleaned and tested', 'hardware', TO_DATE('2024-11-18', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Replaced cooling fan', 'cooling fan', TO_DATE('2024-12-30', 'YYYY-MM-DD'));
+INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES ('Installed new storage drive', 'storage drive', TO_DATE('2025-01-25', 'YYYY-MM-DD'));   
 
--- Users Table
-INSERT INTO Users (username, password, access_level) VALUES
-('admin', 'secure123', 1),
-('techmaster', 'password1', 2),
-('manager', 'managerpass', 3),
-('engineer1', 'engpass', 2),
-('engineer2', 'password_a', 2),
-('engineer3', 'imengineer', 2),
-('analyst', 'analystpass', 3);
+INSERT INTO WorksIn (job_title, department) VALUES ('Manager', 'Operations');
+INSERT INTO WorksIn (job_title, department) VALUES ('Engineer', 'Engineering');
+INSERT INTO WorksIn (job_title, department) VALUES ('Engineer', 'Engineering');
+INSERT INTO WorksIn (job_title, department) VALUES ('Supervisor', 'HR');
+INSERT INTO WorksIn (job_title, department) VALUES ('Supervisor', 'HR');
 
--- Cabling Table
-INSERT INTO Cabling (length) VALUES
-(10),
-(15),
-(20),
-(25),
-(30),
-(30),
-(60),
-(20),
-(10),
-(30);
+INSERT INTO Users (username, password, access_level) VALUES ('admin', 'secure123', 1);
+INSERT INTO Users (username, password, access_level) VALUES ('techmaster', 'password1', 2);
+INSERT INTO Users (username, password, access_level) VALUES ('manager', 'managerpass', 3);
+INSERT INTO Users (username, password, access_level) VALUES ('engineer1', 'engpass', 2);
+INSERT INTO Users (username, password, access_level) VALUES ('engineer2', 'password_a', 2);
+INSERT INTO Users (username, password, access_level) VALUES ('engineer3', 'imengineer', 2);
+INSERT INTO Users (username, password, access_level) VALUES ('analyst', 'analystpass', 3);
 
--- Power_Cables Table
-INSERT INTO Power_Cables (cable_id, current_rating, p_cable_type) VALUES
-(1, 10, 'AC'),
-(2, 15, 'DC'),
-(3, 20, 'AC'),
-(4, 25, 'DC'),
-(5, 30, 'AC');
+INSERT INTO has_access (username, asset_id) VALUES ('admin', 1);
+INSERT INTO has_access (username, asset_id) VALUES ('techmaster', 2);
+INSERT INTO has_access (username, asset_id) VALUES ('manager', 3);
+INSERT INTO has_access (username, asset_id) VALUES ('engineer1', 4);
+INSERT INTO has_access (username, asset_id) VALUES ('engineer1', 1);
+INSERT INTO has_access (username, asset_id) VALUES ('engineer1', 2);
+INSERT INTO has_access (username, asset_id) VALUES ('engineer2', 3);
+INSERT INTO has_access (username, asset_id) VALUES ('engineer3', 5);
+INSERT INTO has_access (username, asset_id) VALUES ('engineer1', 8);
 
--- Data_Cables Table
-INSERT INTO Data_Cables (cable_id, bandwidth, d_cable_type) VALUES
-(6, 1000, 'Ethernet'),
-(7, 10000, 'Fiber'),
-(8, 1000, 'Ethernet'),
-(9, 10000, 'Fiber'),
-(10, 1000, 'Ethernet');
+INSERT INTO Cabling (length) VALUES (10);
+INSERT INTO Cabling (length) VALUES (15);
+INSERT INTO Cabling (length) VALUES (20);
+INSERT INTO Cabling (length) VALUES (25);
+INSERT INTO Cabling (length) VALUES (30);
+INSERT INTO Cabling (length) VALUES (30);
+INSERT INTO Cabling (length) VALUES (60);
+INSERT INTO Cabling (length) VALUES (20);
+INSERT INTO Cabling (length) VALUES (10);
+INSERT INTO Cabling (length) VALUES (30);
 
--- WorksIn Table
-INSERT INTO WorksIn (job_title, department) VALUES
-('Manager', 'Operations'),
-('Engineer', 'Engineering'),
-('Supervisor', 'HR');
+INSERT INTO Branch (name, location) VALUES ('Main Branch', 'Toronto');
+INSERT INTO Branch (name, location) VALUES ('Lower Mainland', 'Vancouver');
+INSERT INTO Branch (name, location) VALUES ('East Branch', 'Montreal');
+INSERT INTO Branch (name, location) VALUES ('Central Branch', 'Calgary');
+INSERT INTO Branch (name, location) VALUES ('North Branch', 'Edmonton');
 
--- has_access Table
-INSERT INTO has_access (username, asset_id) VALUES
-('admin', 1),
-('techmaster', 2),
-('manager', 3),
-('engineer1', 4),
-('engineer1', 1),
-('engineer1', 2),
-('engineer2', 3),
-('engineer3', 5),
-('engineer1', 8);
+INSERT INTO Power_Cables (cable_id, current_rating, p_cable_type) VALUES (1, 10, 'AC');
+INSERT INTO Power_Cables (cable_id, current_rating, p_cable_type) VALUES (2, 15, 'DC');
+INSERT INTO Power_Cables (cable_id, current_rating, p_cable_type) VALUES (3, 20, 'AC');
+INSERT INTO Power_Cables (cable_id, current_rating, p_cable_type) VALUES (4, 25, 'DC');
+INSERT INTO Power_Cables (cable_id, current_rating, p_cable_type) VALUES (5, 30, 'AC');
 
--- Installer Table
-INSERT INTO Installer (install_date, supplier) VALUES
-(TO_DATE('2025-02-10', 'YYYY-MM-DD'), 'Amazon'),       
-(TO_DATE('2025-01-15', 'YYYY-MM-DD'), 'Microsoft'),              
-(TO_DATE('2024-11-18', 'YYYY-MM-DD'), 'Apple'),            
-(TO_DATE('2024-12-30', 'YYYY-MM-DD'), 'Dell'),          
-(TO_DATE('2025-01-25', 'YYYY-MM-DD'), 'Acer');
+INSERT INTO Data_Cables (cable_id, bandwidth, d_cable_type) VALUES (6, 1000, 'Ethernet');
+INSERT INTO Data_Cables (cable_id, bandwidth, d_cable_type) VALUES (7, 10000, 'Fiber');
+INSERT INTO Data_Cables (cable_id, bandwidth, d_cable_type) VALUES (8, 1000, 'Ethernet');
+INSERT INTO Data_Cables (cable_id, bandwidth, d_cable_type) VALUES (9, 10000, 'Fiber');
+INSERT INTO Data_Cables (cable_id, bandwidth, d_cable_type) VALUES (10, 1000, 'Ethernet');
 
--- works_on Table
-INSERT INTO works_on (asset_id, employee_id) VALUES
-(1, 1),
-(2, 2),
-(4, 5),
-(3, 6),
-(5, 8);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2025-01-15', 'YYYY-MM-DD'), TO_DATE('2023-06-10', 'YYYY-MM-DD'), 1);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2024-12-20', 'YYYY-MM-DD'), TO_DATE('2022-09-05', 'YYYY-MM-DD'), 2);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2025-01-30', 'YYYY-MM-DD'), TO_DATE('2023-11-12', 'YYYY-MM-DD'), 3);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Decommissioned', TO_DATE('2024-12-10', 'YYYY-MM-DD'), TO_DATE('2019-07-22', 'YYYY-MM-DD'), 4);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2024-11-01', 'YYYY-MM-DD'), TO_DATE('2023-05-14', 'YYYY-MM-DD'), 5);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2025-01-15', 'YYYY-MM-DD'), TO_DATE('2023-06-10', 'YYYY-MM-DD'), 1);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Under Maintenance', TO_DATE('2025-02-20', 'YYYY-MM-DD'), TO_DATE('2022-09-05', 'YYYY-MM-DD'), 2);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2025-01-30', 'YYYY-MM-DD'), TO_DATE('2023-11-12', 'YYYY-MM-DD'), 3);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Decommissioned', TO_DATE('2024-12-10', 'YYYY-MM-DD'), TO_DATE('2019-07-22', 'YYYY-MM-DD'), 4);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2025-02-01', 'YYYY-MM-DD'), TO_DATE('2023-05-14', 'YYYY-MM-DD'), 5);
+
+INSERT INTO Employees (job_title, branch_id) VALUES ('Manager', 1);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Manager', 2);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Manager', 3);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Manager', 4);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Manager', 5);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Engineer', 3);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Engineer', 1);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Engineer', 2);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Engineer', 3);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Technician', 1);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Technician', 2);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Technician', 3);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Technician', 4);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Technician', 5);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Recruiter', 1);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Recruiter', 4);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Analyst', 5);
+INSERT INTO Employees (job_title, branch_id) VALUES ('Analyst', 2);
+
+INSERT INTO works_on (asset_id, employee_id) VALUES (1, 1);
+INSERT INTO works_on (asset_id, employee_id) VALUES (2, 2);
+INSERT INTO works_on (asset_id, employee_id) VALUES (4, 5);
+INSERT INTO works_on (asset_id, employee_id) VALUES (3, 6);
+INSERT INTO works_on (asset_id, employee_id) VALUES (5, 8);
+
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (1, 20, 'Grid', 240);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (2, 30, 'Generator', 220);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (3, 25, 'Battery', 120);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (4, 40, 'Solar', 48);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (5, 15, 'Grid', 240);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (6, 20, 'Grid', 240);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (7, 50, 'Generator', 220);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (8, 18, 'Grid', 48);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (9, 22, 'Grid', 240);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (10, 28, 'Solar', 48);
+
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (1, 1, 'Top', 1);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (2, 2, 'Middle', 2);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (3, 3, 'Bottom', 3);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (4, 4, 'Middle', 4);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (5, 5, 'Top', 5);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (6, 6, 'Bottom', 6);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (7, 7, 'Middle', 7);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (8, 8, 'Top', 8);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (9, 9, 'Middle', 9);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (10, 10, 'Bottom', 10);
+
+INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Replaced power supply', 'power_supply', 1);
+INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Updated firmware', 'firmware', 2);
+INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Cleaned and tested', 'firmware', 3);
+INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Replaced cooling fan', 'cooling fan', 4);
+INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Installed new storage drive', 'storage drive', 5);
+INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Routine check and firmware update', 'firmware', 1);
+INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Replaced power supply unit', 'power supply', 2);
+INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Updated network configurations', 'network', 3);
+INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Decommissioned and removed', 'storage drive', 4);
+INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Cleaned and tested hardware', 'hardware', 5);
