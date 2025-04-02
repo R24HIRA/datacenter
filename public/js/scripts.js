@@ -79,8 +79,8 @@ async function fetchAndDisplayBranches() {
             
             const actionsCell = row.insertCell(3);
             actionsCell.innerHTML = `
-                <button onclick="viewBranchAssets(${branch.branch_id}, '${branch.name}')">View Assets</button>
-                <button onclick="viewBranchEmployees(${branch.branch_id}, '${branch.name}')">View Employees</button>
+                <button onclick="viewBranchAssets(${branch.BRANCH_ID}, '${branch.NAME}')">View Assets</button>
+                <button onclick="viewBranchEmployees(${branch.BRANCH_ID}, '${branch.NAME}')">View Employees</button>
             `;
         });
 
@@ -100,8 +100,8 @@ function populateBranchDropdowns(branches) {
         assetBranchDropdown.innerHTML = '<option value="">Select Branch</option>';
         branches.forEach(branch => {
             const option = document.createElement('option');
-            option.value = branch.branch_id;
-            option.textContent = branch.name;
+            option.value = branch.BRANCH_ID;
+            option.textContent = branch.NAME;
             assetBranchDropdown.appendChild(option);
         });
     }
@@ -110,8 +110,8 @@ function populateBranchDropdowns(branches) {
         employeeBranchDropdown.innerHTML = '<option value="">Select Branch</option>';
         branches.forEach(branch => {
             const option = document.createElement('option');
-            option.value = branch.branch_id;
-            option.textContent = branch.name;
+            option.value = branch.BRANCH_ID;
+            option.textContent = branch.NAME;
             employeeBranchDropdown.appendChild(option);
         });
     }
@@ -127,10 +127,7 @@ async function viewBranchAssets(branchId, branchName) {
     
     try {
         const responseData = await response.json();
-        const assets = responseData.data || [
-            { asset_id: 1, status: 'Operational', last_service_date: '2025-01-15', install_date: '2023-06-10' },
-            { asset_id: 6, status: 'Operational', last_service_date: '2025-01-15', install_date: '2023-06-10' }
-        ];
+        const assets = responseData.data;
         
         const tableBody = document.querySelector('#assetsTable tbody');
         tableBody.innerHTML = '';
@@ -140,20 +137,20 @@ async function viewBranchAssets(branchId, branchName) {
             
             // Create and populate cells
             const idCell = row.insertCell(0);
-            idCell.textContent = asset.asset_id;
+            idCell.textContent = asset.ASSET_ID;
             
             const statusCell = row.insertCell(1);
-            statusCell.textContent = asset.status;
+            statusCell.textContent = asset.STATUS;
             
             const lastServiceCell = row.insertCell(2);
-            lastServiceCell.textContent = asset.last_service_date;
+            lastServiceCell.textContent = asset.LAST_SERVICE_DATE;
             
             const installDateCell = row.insertCell(3);
-            installDateCell.textContent = asset.install_date;
+            installDateCell.textContent = asset.INSTALL_DATE;
             
             const actionsCell = row.insertCell(4);
             actionsCell.innerHTML = `
-                <button onclick="viewAssetDetails(${asset.asset_id})">View Details</button>
+                <button onclick="viewAssetDetails(${asset.ASSET_ID})">View Details</button>
             `;
         });
     } catch (error) {
@@ -184,13 +181,13 @@ async function viewBranchEmployees(branchId, branchName) {
             
             // Create and populate cells
             const idCell = row.insertCell(0);
-            idCell.textContent = employee.employee_id;
+            idCell.textContent = employee.EMPLOYEE_ID;
             
             const jobTitleCell = row.insertCell(1);
-            jobTitleCell.textContent = employee.job_title;
+            jobTitleCell.textContent = employee.JOB_TITLE;
             
             const departmentCell = row.insertCell(2);
-            departmentCell.textContent = employee.department || 'N/A';
+            departmentCell.textContent = employee.DEPARTMENT || 'N/A';
         });
         
         // Populate employee dropdowns
@@ -210,14 +207,7 @@ async function viewAssetDetails(assetId) {
     
     try {
         const responseData = await response.json();
-        const details = responseData.data || {
-            rack_location: 1,
-            section_on_rack: 'Top',
-            rack_size: 36,
-            power_source_type: 'Grid',
-            voltage: 240,
-            current_rating: 20
-        };
+        const details = responseData.data;
         
         const tableBody = document.querySelector('#rackAssetTable tbody');
         tableBody.innerHTML = '';
@@ -226,22 +216,22 @@ async function viewAssetDetails(assetId) {
         
         // Create and populate cells
         const locationCell = row.insertCell(0);
-        locationCell.textContent = details.rack_location;
+        locationCell.textContent = details.RACK_LOCATION;
         
         const sectionCell = row.insertCell(1);
-        sectionCell.textContent = details.section_on_rack;
+        sectionCell.textContent = details.SECTION_ON_RACK;
         
         const sizeCell = row.insertCell(2);
-        sizeCell.textContent = details.rack_size;
+        sizeCell.textContent = details.RACK_SIZE;
         
         const typeCell = row.insertCell(3);
-        typeCell.textContent = details.power_source_type;
+        typeCell.textContent = details.POWER_SOURCE_TYPE;
         
         const voltageCell = row.insertCell(4);
-        voltageCell.textContent = details.voltage;
+        voltageCell.textContent = details.VOLTAGE;
         
         const currentCell = row.insertCell(5);
-        currentCell.textContent = details.current_rating;
+        currentCell.textContent = details.CURRENT_RATING;
     } catch (error) {
         console.error('Error fetching asset details:', error);
     }
@@ -263,10 +253,7 @@ async function fetchMaintenanceRecords(assetId = null) {
     
     try {
         const responseData = await response.json();
-        const records = responseData.data || [
-            { record_id: 1, update_specs: 'Replaced power supply', asset_maintained: 'power_supply', employee_id: 1, update_date: '2025-02-10' },
-            { record_id: 2, update_specs: 'Updated firmware', asset_maintained: 'firmware', employee_id: 2, update_date: '2025-01-15' }
-        ];
+        const records = responseData.data;
         
         const tableBody = document.querySelector('#maintenanceTable tbody');
         tableBody.innerHTML = '';
@@ -276,19 +263,19 @@ async function fetchMaintenanceRecords(assetId = null) {
             
             // Create and populate cells
             const recordIdCell = row.insertCell(0);
-            recordIdCell.textContent = record.record_id;
+            recordIdCell.textContent = record.RECORD_ID;
             
             const updateSpecsCell = row.insertCell(1);
-            updateSpecsCell.textContent = record.update_specs;
+            updateSpecsCell.textContent = record.UPDATE_SPECS;
             
             const assetMaintainedCell = row.insertCell(2);
-            assetMaintainedCell.textContent = record.asset_maintained;
+            assetMaintainedCell.textContent = record.ASSET_MAINTAINED;
             
             const employeeIdCell = row.insertCell(3);
-            employeeIdCell.textContent = record.employee_id;
+            employeeIdCell.textContent = record.EMPLOYEE_ID;
             
             const updateDateCell = row.insertCell(4);
-            updateDateCell.textContent = record.update_date;
+            updateDateCell.textContent = record.UPDATE_DATE;
         });
     } catch (error) {
         console.error('Error fetching maintenance records:', error);
@@ -304,8 +291,8 @@ function populateEmployeeDropdowns(employees) {
         
         employees.forEach(employee => {
             const option = document.createElement('option');
-            option.value = employee.employee_id;
-            option.textContent = `${employee.employee_id} - ${employee.job_title}`;
+            option.value = employee.EMPLOYEE_ID;
+            option.textContent = `${employee.EMPLOYEE_ID} - ${employee.JOB_TITLE}`;
             employeeDropdown.appendChild(option);
         });
     }
