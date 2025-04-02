@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- This meta tag ensures proper responsive design across different devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Link to external CSS stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <title>Data Center Infrastructure Management</title>
+</head>
+<body>
+    <!-- ===================================================================================== -->
+    <!-- Database connection status indicator - helps with debugging -->
+    <h1>Database Connection Status: 
+        <span id="dbStatus"></span>
+        <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading...">
+    </h1>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Branches table - displays all branches in the system -->
+    <h2>Branches</h2>
+    <table id="branchesTable" border="1">
+        <thead>
+            <tr>
+                <th>Branch ID</th>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Branch data will be inserted here dynamically using JavaScript -->
+        </tbody>
+    </table>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Assets table - displays assets for selected branch -->
+    <h2>Assets in Selected Branch</h2>
+    <div id="selectedBranch">No branch selected</div>
+    <table id="assetsTable" border="1">
+        <thead>
+            <tr>
+                <th>Asset ID</th>
+                <th>Status</th>
+                <th>Last Service Date</th>
+                <th>Install Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Asset data will be inserted here dynamically -->
+        </tbody>
+    </table>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Employees table - displays employees for selected branch -->
+    <h2>Employees in Selected Branch</h2>
+    <table id="employeesTable" border="1">
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Job Title</th>
+                <th>Department</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Employee data will be inserted here dynamically -->
+        </tbody>
+    </table>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Rack Assets detail view -->
+    <h2>Rack Asset Details</h2>
+    <div id="selectedAsset">No asset selected</div>
+    <table id="rackAssetTable" border="1">
+        <thead>
+            <tr>
+                <th>Rack Location</th>
+                <th>Section on Rack</th>
+                <th>Rack Size</th>
+                <th>Power Source Type</th>
+                <th>Voltage</th>
+                <th>Current Rating</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Rack asset details will be inserted here dynamically -->
+        </tbody>
+    </table>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Maintenance Records -->
+    <h2>Maintenance Records</h2>
+    <table id="maintenanceTable" border="1">
+        <thead>
+            <tr>
+                <th>Record ID</th>
+                <th>Update Specs</th>
+                <th>Asset Maintained</th>
+                <th>Employee ID</th>
+                <th>Update Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Maintenance records will be inserted here dynamically -->
+        </tbody>
+    </table>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a new branch -->
+    <h2>Add New Branch</h2>
+    <form id="addBranchForm">
+        Name: <input type="text" id="branchName" placeholder="Enter Branch Name" required> <br><br>
+        Location: <input type="text" id="branchLocation" placeholder="Enter Location" required> <br><br>
+
+        <button type="submit">Add Branch</button> <br>
+    </form>
+    <!-- Message area for add operation results -->
+    <div id="addBranchResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a new asset -->
+    <h2>Add New Asset</h2>
+    <form id="addAssetForm">
+        Status: 
+        <select id="assetStatus" required>
+            <option value="">Select Status</option>
+            <option value="Operational">Operational</option>
+            <option value="Under Maintenance">Under Maintenance</option>
+            <option value="Decommissioned">Decommissioned</option>
+        </select> <br><br>
+        
+        Last Service Date: <input type="date" id="lastServiceDate" required> <br><br>
+        Install Date: <input type="date" id="installDate" required> <br><br>
+        
+        Branch: 
+        <select id="assetBranch" required>
+            <option value="">Select Branch</option>
+            <!-- Branch options will be populated dynamically -->
+        </select> <br><br>
+
+        <button type="submit">Add Asset</button> <br>
+    </form>
+    <!-- Message area for add asset operation results -->
+    <div id="addAssetResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a new rack -->
+    <h2>Add New Rack</h2>
+    <form id="addRackForm">
+        Rack Size: <input type="number" id="rackSize" placeholder="Enter Rack Size (in U)" required> <br><br>
+
+        <button type="submit">Add Rack</button> <br>
+    </form>
+    <!-- Message area for add rack operation results -->
+    <div id="addRackResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a new power source -->
+    <h2>Add New Power Source</h2>
+    <form id="addPowerSourceForm">
+        Asset: 
+        <select id="powerSourceAsset" required>
+            <option value="">Select Asset</option>
+            <!-- Asset options will be populated dynamically -->
+        </select> <br><br>
+        
+        Current Rating: <input type="number" id="currentRating" placeholder="Enter Current Rating" required> <br><br>
+        
+        Power Source Type: 
+        <select id="powerSourceType" required>
+            <option value="">Select Type</option>
+            <option value="Grid">Grid</option>
+            <option value="Generator">Generator</option>
+            <option value="Battery">Battery</option>
+            <option value="Solar">Solar</option>
+        </select> <br><br>
+        
+        Voltage: <input type="number" id="voltage" placeholder="Enter Voltage" required> <br><br>
+
+        <button type="submit">Add Power Source</button> <br>
+    </form>
+    <div id="addPowerSourceResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to associate an asset with a rack -->
+    <h2>Add Rack Asset</h2>
+    <form id="addRackAssetForm">
+        Asset: 
+        <select id="rackAssetId" required>
+            <option value="">Select Asset</option>
+            <!-- Asset options will be populated dynamically -->
+        </select> <br><br>
+        
+        Rack Location: 
+        <select id="rackLocation" required>
+            <option value="">Select Rack</option>
+            <!-- Rack options will be populated dynamically -->
+        </select> <br><br>
+        
+        Section on Rack: 
+        <select id="sectionOnRack" required>
+            <option value="">Select Section</option>
+            <option value="Top">Top</option>
+            <option value="Middle">Middle</option>
+            <option value="Bottom">Bottom</option>
+        </select> <br><br>
+        
+        Power Source: 
+        <select id="powerSourceId" required>
+            <option value="">Select Power Source</option>
+            <!-- Power source options will be populated dynamically -->
+        </select> <br><br>
+
+        <button type="submit">Add Rack Asset</button> <br>
+    </form>
+    <div id="addRackAssetResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a new employee -->
+    <h2>Add New Employee</h2>
+    <form id="addEmployeeForm">
+        Job Title: 
+        <select id="jobTitle" required>
+            <option value="">Select Job Title</option>
+            <option value="Manager">Manager</option>
+            <option value="Engineer">Engineer</option>
+            <option value="Technician">Technician</option>
+            <option value="Recruiter">Recruiter</option>
+            <option value="Analyst">Analyst</option>
+            <option value="Supervisor">Supervisor</option>
+        </select> <br><br>
+        
+        Branch: 
+        <select id="employeeBranch" required>
+            <option value="">Select Branch</option>
+            <!-- Branch options will be populated dynamically -->
+        </select> <br><br>
+
+        <button type="submit">Add Employee</button> <br>
+    </form>
+    <div id="addEmployeeResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a maintenance record -->
+    <h2>Add Maintenance Record</h2>
+    <form id="addMaintenanceForm">
+        Update Specs: <input type="text" id="updateSpecs" placeholder="Enter Update Specifications" required> <br><br>
+        
+        Asset Maintained: <input type="text" id="assetMaintained" placeholder="Enter Asset Maintained" required> <br><br>
+        
+        Employee: 
+        <select id="maintenanceEmployee" required>
+            <option value="">Select Employee</option>
+            <!-- Employee options will be populated dynamically -->
+        </select> <br><br>
+
+        <button type="submit">Add Maintenance Record</button> <br>
+    </form>
+    <div id="addMaintenanceResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a date update record -->
+    <h2>Add Date Update Record</h2>
+    <form id="addDateUpdateForm">
+        Update Specs: <input type="text" id="dateUpdateSpecs" placeholder="Enter Update Specifications" required> <br><br>
+        
+        Asset Maintained: <input type="text" id="dateUpdateAsset" placeholder="Enter Asset Maintained" required> <br><br>
+        
+        Update Date: <input type="date" id="updateDate" required> <br><br>
+
+        <button type="submit">Add Date Update Record</button> <br>
+    </form>
+    <div id="addDateUpdateResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a new user -->
+    <h2>Add New User</h2>
+    <form id="addUserForm">
+        Username: <input type="text" id="username" placeholder="Enter Username" required> <br><br>
+        
+        Password: <input type="password" id="password" placeholder="Enter Password" required> <br><br>
+        
+        Access Level: 
+        <select id="accessLevel" required>
+            <option value="">Select Access Level</option>
+            <option value="1">Level 1 (Admin)</option>
+            <option value="2">Level 2 (Engineer)</option>
+            <option value="3">Level 3 (Regular)</option>
+        </select> <br><br>
+
+        <button type="submit">Add User</button> <br>
+    </form>
+    <div id="addUserResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- External JavaScript file that handles all front-end logic and API calls -->
+    <script src="js/scripts.js"></script>
+</body>
+</html> 
