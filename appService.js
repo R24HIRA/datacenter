@@ -181,8 +181,128 @@ async function getAssetsByBranch(branchId) {
     }
 }
 
+// Add server (helper for addRackAsset)
+async function addServer(assetId, serverType, ipAddress) {
+    try {
+        return await withOracleDB(async (connection) => {
+            // Insert the server
+            const result = await connection.execute(
+                `INSERT INTO Dserver (asset_id, server_type, ip_address) 
+                 VALUES (:assetId, :serverType, :ipAddress)`,
+                [assetId, serverType, ipAddress],
+                { autoCommit: true }
+            );
+            return result.rowsAffected && result.rowsAffected > 0;
+        })
+    } catch (err) {
+        console.error('Error adding Server:', err);
+        return false;
+    }
+}
+
+// Add server (helper for addRackAsset)
+async function addStorage(assetId, capacity, storageType) {
+    try {
+        return await withOracleDB(async (connection) => {
+            // Insert the power source
+            const result = await connection.execute(
+                `INSERT INTO Storage (asset_id, capacity, storage_type) 
+                 VALUES (:assetId, :capacity, :storageType)`,
+                [assetId, capacity, storageType],
+                { autoCommit: true }
+            );
+            return result.rowsAffected && result.rowsAffected > 0;
+        })
+    } catch (err) {
+        console.error('Error adding Storage:', err);
+        return false;
+    }
+}
+
+// Add rack asset (will be helper for add asset)
+async function addRackAsset(assetId, rackLocation, sectionOnRack, rackUnitSize, powerSourceID, type, serverType, ipAddress, capacity, storageType) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                //Check Rack exists
+                let rackExists = false;
+                try {const checkRack = await connection.execute(
+                    'SELECT 1 FROM Rack WHERE rack_location = :rackLocation',
+                    [rackLocation]
+                );
+                rackExists = checkRack.rows.length > 0;
+                } catch (e) {
+                    console.log('Rack table access failed:', e.message);
+                }
+                
+                if (!rackExists) {
+                    console.log('Rack does not exist. Cannot insert asset.');
+                    return false;
+                }
+
+                //Check power source exists
+                let powerExists = false;
+                try {const checkPowerSource = await connection.execute(
+                    'SELECT 1 FROM Power_Source WHERE asset_id = :powerSourceID',
+                    [powerSourceID]
+                );
+                powerExists = checkPowerSource.rows.length > 0;
+                } catch (e) {
+                    console.log('Power Source access failed:', e.message);
+                }
+                
+                if (!powerExists) {
+                    console.log('Power Source does not exist. Cannot insert asset.');
+                    return false;
+                }
+                
+                // Insert the rack asset
+                const result = await connection.execute(
+                    `INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) 
+                     VALUES (:assetId, :rackLocation, :sectionOnRack, :rackUnitSize, :powerSourceID)`,
+                    [assetId, rackLocation, sectionOnRack, rackUnitSize, powerSourceID],
+                    { autoCommit: true }
+                );
+
+                if (type == 'Server') {
+                    await addServer(assetId, serverType, ipAddress);
+                } else if (type == 'Storage') {
+                    await addStorage(assetId, capacity, storageType);
+                }
+
+                return result.rowsAffected && result.rowsAffected > 0;
+            } catch (e) {
+                console.log('Error inserting rack asset:', e.message);
+                return false;
+            }
+        })
+    } catch (err) {
+        console.error('Error adding asset:', err);
+        return false;
+    }
+}
+
+//Add new power source
+async function addPowerSource(assetId, currentRating, powerSourceType, voltage) {
+    try {
+        return await withOracleDB(async (connection) => {
+            // Insert the power source
+            const result = await connection.execute(
+                `INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) 
+                 VALUES (:assetId, :currentRating, :powerSourceType, :voltage)`,
+                [assetId, currentRating, powerSourceType, voltage],
+                { autoCommit: true }
+            );
+            return result.rowsAffected && result.rowsAffected > 0;
+        })
+    } catch (err) {
+        console.error('Error adding Power Source:', err);
+        return false;
+    }
+}
+
 // Add new asset
-async function addAsset(status, lastServiceDate, installDate, branchId) {
+async function addAsset(status, lastServiceDate, installDate, branchId, assetType, rackLocation, sectionOnRack, rackUnitSize, powerSourceID, currentRating, powerSourceType, voltage, type, serverType, ipAddress, capacity, storageType) {
     try {
         return await withOracleDB(async (connection) => {
             try {
@@ -211,19 +331,53 @@ async function addAsset(status, lastServiceDate, installDate, branchId) {
                         return false;
                     }
                 }
+
+                // Check if brachId exists in Branch table
+                let branchExists = false;
+                try {
+                    const checkBranch = await connection.execute(
+                        'SELECT 1 FROM Branch WHERE branch_id = :branchId',
+                        [branchId]
+                    );
+                    branchExists = checkBranch.rows.length > 0;
+                } catch (e) {
+                    console.log('Branch table access failed:', e.message);
+                }
+
+                //If branchId doesn't exist then stop insert
+                if (!branchExists) {
+                    console.log('Branch does not exist. Cannot insert asset.');
+                    return false;
+                }
                 
                 // Insert the asset
                 const result = await connection.execute(
                     `INSERT INTO Asset (status, last_service_date, install_date, branch_id) 
-                     VALUES (:status, :lastServiceDate, :installDate, :branchId)`,
-                    [status, lastServiceDate, installDate, branchId],
+                     VALUES (:status, :lastServiceDate, :installDate, :branchId)
+                     RETURNING asset_id INTO :id`,
+                     {
+                        status,
+                        lastServiceDate,
+                        installDate,
+                        branchId,
+                        id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
+                    },
                     { autoCommit: true }
                 );
+                const assetId = result.outBinds.id[0];
+
+                if (assetType == 'Rack') {
+                    await addRackAsset(assetId, rackLocation, sectionOnRack, rackUnitSize, powerSourceID, type, serverType, ipAddress, capacity, storageType);
+                } else if (assetType == 'Power') {
+                    await addPowerSource(assetId, currentRating, powerSourceType, voltage);
+                }
+
                 return result.rowsAffected && result.rowsAffected > 0;
             } catch (e) {
                 console.log('Error inserting asset:', e.message);
                 return false;
             }
+            
         });
     } catch (err) {
         console.error('Error adding asset:', err);

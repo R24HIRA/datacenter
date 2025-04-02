@@ -125,6 +125,7 @@ CREATE TABLE Rack_Asset (
     asset_id INTEGER PRIMARY KEY,
     rack_location INTEGER NOT NULL,
     section_on_rack VARCHAR(255),
+    rack_unit_size INTEGER,
     power_source_id INTEGER NOT NULL,
     FOREIGN KEY (rack_location) REFERENCES Rack(rack_location)
         ON DELETE CASCADE,
@@ -170,8 +171,6 @@ INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2021-09-05', 'YY
 INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2022-11-12', 'YYYY-MM-DD'), 'Apple');
 INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2018-07-22', 'YYYY-MM-DD'), 'Dell');
 INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2022-05-14', 'YYYY-MM-DD'), 'Acer');
-
-
 
 INSERT INTO Rack (rack_size) VALUES (36);
 INSERT INTO Rack (rack_size) VALUES (48);
@@ -301,9 +300,9 @@ INSERT INTO Employees (job_title, branch_id) VALUES ('North Branch Analyst', 5);
 INSERT INTO Employees (job_title, branch_id) VALUES ('Lower Mainland Analyst', 2);
 
 INSERT INTO works_on (asset_id, employee_id) VALUES (1, 1);
-INSERT INTO works_on (asset_id, employee_id) VALUES (2, 2);
-INSERT INTO works_on (asset_id, employee_id) VALUES (4, 5);
-INSERT INTO works_on (asset_id, employee_id) VALUES (3, 6);
+INSERT INTO works_on (asset_id, employee_id) VALUES (2, 3);
+INSERT INTO works_on (asset_id, employee_id) VALUES (4, 7);
+INSERT INTO works_on (asset_id, employee_id) VALUES (3, 5);
 INSERT INTO works_on (asset_id, employee_id) VALUES (5, 8);
 
 INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (11, 20, 'Grid', 240);
@@ -317,16 +316,16 @@ INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) 
 INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (19, 22, 'Grid', 240);
 INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (20, 28, 'Solar', 48);
 
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (1, 1, 'Top', 11);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (2, 2, 'Middle', 12);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (3, 3, 'Bottom', 13);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (4, 4, 'Middle', 14);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (5, 5, 'Top', 15);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (6, 6, 'Bottom', 16);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (7, 7, 'Middle', 17);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (8, 8, 'Top', 18);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (9, 9, 'Middle', 19);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (10, 10, 'Bottom', 20);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (1, 1, 'Top', 5, 11);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (2, 2, 'Middle', 6, 12);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (3, 3, 'Bottom', 10, 13);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (4, 4, 'Middle', 12, 14);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (5, 5, 'Top', 12, 15);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (6, 6, 'Bottom', 10, 16);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (7, 7, 'Middle', 5, 17);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (8, 8, 'Top', 11, 18);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (9, 9, 'Middle', 15, 19);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (10, 10, 'Bottom', 5, 20);
 
 INSERT INTO Dserver (asset_id, server_type, ip_address) VALUES (1, 'cloud', 'i1');
 INSERT INTO Dserver (asset_id, server_type, ip_address) VALUES (2, 'application', 'i2');
