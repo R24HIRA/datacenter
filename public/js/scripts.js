@@ -57,13 +57,7 @@ async function fetchAndDisplayBranches() {
 
     try {
         const responseData = await response.json();
-        const branches = responseData.data || [
-            { branch_id: 1, name: 'Main Branch', location: 'Toronto' },
-            { branch_id: 2, name: 'Lower Mainland', location: 'Vancouver' },
-            { branch_id: 3, name: 'East Branch', location: 'Montreal' },
-            { branch_id: 4, name: 'Central Branch', location: 'Calgary' },
-            { branch_id: 5, name: 'North Branch', location: 'Edmonton' }
-        ];
+        const branches = responseData.data;
 
         // Always clear old, already fetched data before new fetching process.
         if (tableBody) {
@@ -75,13 +69,13 @@ async function fetchAndDisplayBranches() {
             
             // Create and populate cells
             const idCell = row.insertCell(0);
-            idCell.textContent = branch.branch_id;
+            idCell.textContent = branch.BRANCH_ID;
             
             const nameCell = row.insertCell(1);
-            nameCell.textContent = branch.name;
+            nameCell.textContent = branch.NAME;
             
             const locationCell = row.insertCell(2);
-            locationCell.textContent = branch.location;
+            locationCell.textContent = branch.LOCATION;
             
             const actionsCell = row.insertCell(3);
             actionsCell.innerHTML = `

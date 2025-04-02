@@ -16,60 +16,31 @@ else
     exit 1
 fi
 
+
 # Configure the shared Node library on the undergrad server.
 export NODE_PATH=/cs/local/generic/lib/cs304/node_modules
 
 # File path
 ENV_SERVER_PATH="./.env"
 
-# Check if .env file exists, create it if it doesn't
-if [ ! -f "$ENV_SERVER_PATH" ]; then
-    echo "Creating .env file..."
-    touch "$ENV_SERVER_PATH"
-    echo "PORT=3000" >> "$ENV_SERVER_PATH"
-    echo "ORACLE_USER=ora_yourCWL" >> "$ENV_SERVER_PATH"
-    echo "ORACLE_PASSWORD=a12345678" >> "$ENV_SERVER_PATH"
-    echo "ORACLE_HOST=dbhost.students.cs.ubc.ca" >> "$ENV_SERVER_PATH"
-    echo "ORACLE_PORT=1522" >> "$ENV_SERVER_PATH"
-    echo "ORACLE_DBNAME=stu" >> "$ENV_SERVER_PATH"
-fi
-
-# Update the database host name and port
-sed -i "/^ORACLE_HOST=/c\ORACLE_HOST=dbhost.students.cs.ubc.ca" "$ENV_SERVER_PATH"
-sed -i "/^ORACLE_PORT=/c\ORACLE_PORT=1522" "$ENV_SERVER_PATH"
+# Check the database host name and port
+sed -i "/^ORACLE_HOST=/c\ORACLE_HOST=dbhost.students.cs.ubc.ca" $ENV_SERVER_PATH
+sed -i "/^ORACLE_PORT=/c\ORACLE_PORT=1522" $ENV_SERVER_PATH
 
 # Define a range
-START=50000
+START=55000
 END=60000
-
-# Check if node_modules directory exists
-if [ ! -d "node_modules" ]; then
-    echo "Installing dependencies..."
-    npm install express oracledb dotenv
-fi
 
 # Loop through the range and check if the port is in use
 for PORT in $(seq $START $END); do
-    # Check if the port is in use
     if ! ss -tuln | grep ":$PORT" > /dev/null; then
-        # Bind to the port using a temporary process
-        nc -l -p $PORT &
-        TEMP_PID=$!
-
-        # Update the port number in the .env file
+        # Update .env file
         sed -i "/^PORT=/c\PORT=$PORT" "$ENV_SERVER_PATH"
         echo "Updated $ENV_SERVER_PATH with PORT=$PORT."
         echo "Starting Data Center Infrastructure Management System on port $PORT"
 
-        # Kill the temporary process
-        kill $TEMP_PID
-
-        # Replace the bash process with the Node process
+        # Start the Node server
         exec node server.js
         break
     fi
 done
-
-# If we get here, no ports were available
-echo "Could not find an available port between $START and $END"
-exit 1 
