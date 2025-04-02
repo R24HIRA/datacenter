@@ -71,8 +71,8 @@ async function checkDbConnection() {
 
 // Fetches and displays branches
 function populateBranchesTable() {
-    const tableElement = document.getElementById('branchesTable');
-    const tableBody = tableElement.querySelector('tbody');
+    const tableBody = document.querySelector('#branchesTable tbody');   
+    console.log(window.branches);    
 
     window.branches.forEach(branch => {
         const row = tableBody.insertRow();
@@ -89,8 +89,7 @@ function populateBranchesTable() {
         
         const actionsCell = row.insertCell(3);
         actionsCell.innerHTML = `
-            <button onclick="viewBranchAssets(${branch.BRANCH_ID}, '${branch.NAME}')">View Assets</button>
-            <button onclick="viewBranchEmployees(${branch.BRANCH_ID}, '${branch.NAME}')">View Employees</button>
+            <button onclick="deleteBranch(${branch.BRANCH_ID}')">Delete branch</button>
         `;
     });
 }
@@ -122,8 +121,8 @@ function populateBranchesDropdowns() {
 }
 
 // Function to view assets for a specific branch
-async function viewBranchAssets(branchId, branchName) {
-    document.getElementById('selectedBranch').textContent = `Branch: ${branchName}`;
+async function viewBranchAssets(branch) {
+    const branchId = branch.BRANCH_ID;
     
     const response = await fetch(`/api/branches/${branchId}/assets`, {
         method: 'GET'
@@ -133,9 +132,7 @@ async function viewBranchAssets(branchId, branchName) {
         const responseData = await response.json();
         const assets = responseData.data;
         
-        const tableBody = document.querySelector('#assetsTable tbody');
-        tableBody.innerHTML = '';
-        
+        const tableBody = document.querySelector('#assetsTable tbody');        
         assets.forEach(asset => {
             const row = tableBody.insertRow();
             
@@ -843,33 +840,6 @@ function deleteUser(userId) {
     alert(`Delete user with ID ${userId}`);
 }
 
-// Function to view branch-specific data
-function viewBranchAssets(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const assets = [];
-    
-    const tableBody = document.querySelector('#assetsTable tbody');
-    
-    assets.forEach(asset => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td data-column="asset_id">${asset.asset_id}</td>
-            <td data-column="status">${asset.status}</td>
-            <td data-column="last_service_date">${asset.last_service_date}</td>
-            <td data-column="install_date">${asset.install_date}</td>
-            <td data-column="branch_id">${asset.branch_id}</td>
-            <td>
-                <button onclick="editAsset(${asset.asset_id})">Update</button>
-                <button onclick="deleteAsset(${asset.asset_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
-    });
-}
-
 function viewBranchEmployees(branchId, branchClass = '') {
     // In a real application, this would be an API call to fetch data
     const employees = [];
@@ -1152,79 +1122,6 @@ function populateBranchSelector() {
     window.branches = branches;
 }
 
-// Function to handle viewing compared branches
-function viewComparedBranches() {
-    const selectorElement1 = document.getElementById('branchSelector1');
-    const selectorElement2 = document.getElementById('branchSelector2');
-    const branch1Id = selectorElement1.value;
-    const branch2Id = selectorElement2.value;
-    
-    // Validate that at least one branch is selected
-    if (!branch1Id && !branch2Id) {
-        alert('Please select at least one branch to view.');
-        return;
-    }
-    
-    // Clear all tables first
-    clearAllTables();
-    
-    // Update the UI elements for branch selection display
-    const legendElement = document.getElementById('branchComparisonLegend');
-    const headerElement = document.getElementById('branchComparisonHeader');
-    
-    if (branch1Id && branch2Id) {
-        // Both branches selected - comparison mode
-        const branch1 = window.branches.find(b => b.branch_id == branch1Id);
-        const branch2 = window.branches.find(b => b.branch_id == branch2Id);
-        
-        // Hide the regular selected branch text
-        document.getElementById('selectedBranch').style.display = 'none';
-        
-        // Update header elements
-        document.getElementById('branch1NameHeader').textContent = `${branch1.name} (ID: ${branch1.branch_id})`;
-        document.getElementById('branch2NameHeader').textContent = `${branch2.name} (ID: ${branch2.branch_id})`;
-        headerElement.style.display = 'flex';
-        
-        // Show legend with branch names
-        document.getElementById('branch1Name').textContent = `${branch1.name} (ID: ${branch1.branch_id})`;
-        document.getElementById('branch2Name').textContent = `${branch2.name} (ID: ${branch2.branch_id})`;
-        legendElement.style.display = 'flex';
-    } else {
-        // Single branch mode
-        const branch = branch1Id 
-            ? window.branches.find(b => b.branch_id == branch1Id)
-            : window.branches.find(b => b.branch_id == branch2Id);
-            
-        document.getElementById('selectedBranch').textContent = `Selected Branch: ${branch.name} (ID: ${branch.branch_id})`;
-        document.getElementById('selectedBranch').style.display = 'block';
-        headerElement.style.display = 'none';
-        legendElement.style.display = 'none';
-    }
-    
-    // Display data for selected branches
-    if (branch1Id) {
-        viewBranchData(branch1Id, true);
-    }
-    
-    if (branch2Id) {
-        viewBranchData(branch2Id, false);
-    }
-    
-    // Show all sections
-    document.getElementById('assetsSection').style.display = 'block';
-    document.getElementById('employeesSection').style.display = 'block';
-    document.getElementById('maintenanceSection').style.display = 'block';
-    document.getElementById('rackAssetsSection').style.display = 'block';
-    document.getElementById('powerSourcesSection').style.display = 'block';
-    document.getElementById('cablingSection').style.display = 'block';
-    document.getElementById('powerCablingSection').style.display = 'block';
-    document.getElementById('dataCablingSection').style.display = 'block';
-    document.getElementById('serversSection').style.display = 'block';
-    document.getElementById('storageSection').style.display = 'block';
-    document.getElementById('racksSection').style.display = 'block';
-    document.getElementById('usersSection').style.display = 'block';
-}
-
 // Function to view data for a specific branch
 function viewBranchData() {
     // Add a class to differentiate data from different branches
@@ -1251,6 +1148,7 @@ function viewBranchData() {
 // Function to clear all tables
 function clearAllTables() {
     const tablesToClear = [
+        '#branchesTable',
         '#assetsTable', 
         '#employeesTable', 
         '#maintenanceTable', 
@@ -1289,10 +1187,6 @@ async function fetchAllBranches() {
 
 // Function to populate all tables with initial data
 function populateAllTables() {
-    clearAllTables();
-    populateBranchesTable();
-    populateBranchesDropdowns();
-    populateBranchSelector();
     updateTables();
     fetchAndDisplayUsers();
 }
@@ -1325,16 +1219,18 @@ function updateTables() {
 
     // Clear all tables first
     clearAllTables();
+    populateBranchesTable();
+    populateBranchesDropdowns();
+    populateBranchSelector();
     
     window.branches.forEach(selectedBranch => {
         // Update the selected branch display
-        document.getElementById('selectedBranch').textContent = `Selected Branch: ${branch.name} (ID: ${branch.branch_id})`;
+        document.getElementById('selectedBranch').textContent = `Selected Branch: ${selectedBranch.NAME} (ID: ${selectedBranch.BRANCH_ID})`;
         document.getElementById('selectedBranch').style.display = 'block';
         document.getElementById('branchComparisonHeader').style.display = 'none';
         document.getElementById('branchComparisonLegend').style.display = 'none';
-        
         // Fetch and display data for the selected branch
-        viewBranchAssets(selectedBranch, '');
+        viewBranchAssets(selectedBranch);
         viewBranchEmployees(selectedBranch, '');
         viewBranchMaintenance(selectedBranch, '');
         viewBranchRackAssets(selectedBranch, '');
@@ -1534,7 +1430,7 @@ function updateRemoveButtons() {
 }
 
 // Apply the selection to filter branches
-function applyBranchSelection() {
+async function applyBranchSelection() {
     // Get all condition rows and separators
     const conditionRows = document.querySelectorAll('.condition-row');
     const separators = document.querySelectorAll('.condition-separator');
@@ -1548,129 +1444,38 @@ function applyBranchSelection() {
         
         // Skip empty conditions
         if (!value) return;
-        
+        // Get the logical operator from the previous separator (if any)
+        const logicalOperator = index > 0 ? separators[index - 1].getAttribute('data-operator') : "AND";
+        console.log(logicalOperator);
         conditions.push({
             attribute,
             operator,
             value,
-            // Get the logical operator from the previous separator (if any)
-            logicalOperator: index > 0 ? separators[index - 1].getAttribute('data-operator') : null
+            logicalOperator
         });
     });
-    
-    // If no valid conditions, show all branches
-    if (conditions.length === 0) {
-        fetchAndDisplayBranches();
-        return;
-    }
-    
-    // In a real app, this would make an API call with the query
-    // For demo, we'll use some mock data to show how filtering works
-    filterAndDisplayBranches(conditions);
-}
 
-// Filter branches based on conditions and display results
-function filterAndDisplayBranches(conditions) {
-    // In a real application, this would be an API call with the conditions
-    // For demo, we'll use some mock data to show how filtering works
-    const mockBranches = [
-        { branch_id: 1, name: 'Main Branch', location: 'Toronto' },
-        { branch_id: 2, name: 'Lower Mainland', location: 'Vancouver' },
-        { branch_id: 3, name: 'East Branch', location: 'Montreal' },
-        { branch_id: 4, name: 'Central Branch', location: 'Calgary' },
-        { branch_id: 5, name: 'North Branch', location: 'Edmonton' }
-    ];
-    
-    // Filter branches based on conditions
-    const filteredBranches = mockBranches.filter(branch => {
-        // Initial result based on first condition
-        let result = evaluateCondition(branch, conditions[0]);
-        
-        // Apply subsequent conditions with their logical operators
-        for (let i = 1; i < conditions.length; i++) {
-            const condition = conditions[i];
-            const conditionResult = evaluateCondition(branch, condition);
-            
-            if (condition.logicalOperator === 'AND') {
-                result = result && conditionResult;
-            } else if (condition.logicalOperator === 'OR') {
-                result = result || conditionResult;
-            }
-        }
-        
-        return result;
+    const response = await fetch('/api/filter-branches', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            conditions: conditions
+        })
     });
-    
-    // Update the branches in the UI
-    displayFilteredBranches(filteredBranches);
-}
 
-// Function to evaluate a single condition against a branch
-function evaluateCondition(branch, condition) {
-    const { attribute, operator, value } = condition;
-    const branchValue = branch[attribute];
-    
-    // For name and location (varchar fields)
-    if (attribute === 'name' || attribute === 'location') {
-        // Only = and LIKE operators are valid for varchar fields
-        switch (operator) {
-            case '=':
-                return String(branchValue).toLowerCase() === String(value).toLowerCase();
-            case 'LIKE':
-                return String(branchValue).toLowerCase().includes(String(value).toLowerCase());
-            default:
-                return false; // Invalid operator for varchar
+
+    try {
+        const responseData = await response.json();
+        window.branches = responseData.branches;
+        updateTables();
+
+    } catch (error) {
+        console.error('Error fetching branches:', error);
         }
-    }
-    
-    // For branch_id (numeric field)
-    switch (operator) {
-        case '=':
-            return parseInt(branchValue) === parseInt(value);
-        case '<':
-            return parseInt(branchValue) < parseInt(value);
-        case '>':
-            return parseInt(branchValue) > parseInt(value);
-        case '<=':
-            return parseInt(branchValue) <= parseInt(value);
-        case '>=':
-            return parseInt(branchValue) >= parseInt(value);
-        case 'LIKE':
-            return String(branchValue).includes(String(value));
-        default:
-            return false;
-    }
 }
 
-// Display filtered branches in the table
-function displayFilteredBranches(branches) {
-    viewSelectedBranch(branches);
-    const tableBody = document.querySelector('#branchesTable tbody');
-    tableBody.innerHTML = '';
-    
-    if (branches.length === 0) {
-        // Show a message when no branches match the conditions
-        const row = document.createElement('tr');
-        row.innerHTML = `<td colspan="4" style="text-align: center;">No branches match your selection criteria</td>`;
-        tableBody.appendChild(row);
-        return;
-    }
-    
-    // Add each branch to the table
-    branches.forEach(branch => {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-            <td>${branch.branch_id}</td>
-            <td>${branch.name}</td>
-            <td>${branch.location}</td>
-            <td>
-                <button onclick="editBranch(${branch.branch_id})">Update</button>
-                <button onclick="deleteBranch(${branch.branch_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
-    });
-}
 
 function addEventListeners() {
     const addBranchForm = document.getElementById('addBranchForm');

@@ -54,6 +54,22 @@ router.post('/api/branches', async (req, res) => {
     }
 });
 
+router.post('/api/filter-branches', async (req, res) => {
+    try {
+        const conditions = req.body.conditions;
+        const result = await appService.searchBranches(conditions);
+        console.log(result);
+        if (result) {
+            res.json({ branches: result });
+        } else {
+            res.status(500).json({ success: false });
+        }
+    } catch (err) {
+        console.error('Error adding branch:', err);
+        res.status(500).json({ success: false, error: 'Failed to add branch' });
+    }
+});
+
 // Assets endpoints
 router.get('/api/branches/:id/assets', async (req, res) => {
     try {
@@ -65,6 +81,8 @@ router.get('/api/branches/:id/assets', async (req, res) => {
         res.status(500).json({ success: false, error: 'Failed to fetch assets' });
     }
 });
+
+
 
 router.post('/api/assets', async (req, res) => {
     try {

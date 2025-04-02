@@ -636,36 +636,45 @@ async function deleteEmployee(employeeId) {
 // Search functionality
 // Condtion ex: const conditions = [{ attribute: 'status', operator: '=', value: 'Operational', logic: 'AND'}]
 
-async function searchAssets(conditions) {
+async function searchBranches(conditions) {
     try {
         return await withOracleDB(async (connection) => {
             // Construct the base SQL query (Selects everything)
-            let query = 'SELECT * FROM Asset WHERE 1=1';
-
+            let query = 'SELECT * FROM Branch WHERE 1=1';
+    
             // Array to store condition values
             let values = [];
-            
+    
             // Dynamically build the WHERE conditions
             if (conditions) {
-                conditions.forEach((condition) => {
-                    const { attribute, operator, value, logic } = condition;
-
-                    // Handle different logic (AND/OR)
-
-                    query += `${logic} ${attribute} ${operator} ${value}`;
-
+                conditions.forEach((condition, index) => {
+                    const { attribute, operator, value, logicalOperator } = condition;
+    
+                    // Generate a unique bind variable name for each condition to prevent SQL injection
+                    const bindVariableName = `:value${index}`;
+    
+                    // Append condition to the query with a bind variable
+                    query += ` ${logicalOperator} ${attribute} ${operator} ${bindVariableName}`;
+    
+                    // Add the value to the values array to be passed into the execute method
                     values.push(value);
                 });
             }
-
-            // Execute the query with dynamically added conditions
+    
+            // Execute the query with dynamically added conditions and bind variables
+            console.log(query); // For debugging, you can log the query to see the final query string
+            console.log(values); // For debugging, log the values to ensure the bind variables are correctly mapped
+    
             const result = await connection.execute(query, values, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    
+            console.log(result); // For debugging, you can log the result to check the outcome
             return result.rows;
         });
     } catch (error) {
-        console.error('Error searching assets:', error);
+        console.error('Error searching branches:', error);
         throw error;
     }
+    
 }
 
 // Projection
@@ -912,4 +921,6 @@ module.exports = {
     addRack,
     addCabling,
     deleteEmployee,
+    searchBranches
+
 }; 
