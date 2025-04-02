@@ -599,7 +599,6 @@ async function addEmployee(jobTitle, branchId) {
     }
 }
 
-<<<<<<< HEAD
 // Add new Rack
 async function addRack(rackSize) {
     try {
@@ -670,52 +669,22 @@ async function addMaintenanceRecord(updateSpecs, assetMaintained, employeeID, up
                     `INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) 
                      VALUES (:updateSpecs, :assetMaintained, :employeeID)`,
                     [updateSpecs, assetMaintained, employeeID],
-=======
-async function deleteEmployee(employeeId) {
-    try {
-        return await withOracleDB(async (connection) => {
-            try {
-                // First, check if the employee exists
-                const checkEmployeeExists = await connection.execute(
-                    'SELECT 1 FROM Employees WHERE employee_id = :employeeId',
-                    [employeeId]
-                );
-
-                if (checkEmployeeExists.rows.length === 0) {
-                    console.log('Employee not found');
-                    return false; // Employee does not exist
-                }
-
-                // Delete the employee
-                const result = await connection.execute(
-                    `DELETE FROM Employees WHERE employee_id = :employeeId`,
-                    [employeeId],
->>>>>>> cede-test
                     { autoCommit: true }
                 );
 
                 return result.rowsAffected && result.rowsAffected > 0;
             } catch (e) {
-<<<<<<< HEAD
                 console.log('Error inserting maintenance record:', e.message);
                 return false;
             }
         })
     } catch (err) {
         console.error('Error adding maintencance record:', err);
-=======
-                console.log('Error deleting employee:', e.message);
-                return false;
-            }
-        });
-    } catch (err) {
-        console.error('Error deleting employee:', err);
->>>>>>> cede-test
         return false;
-    }
+        }
 }
 
-<<<<<<< HEAD
+
 // Add new works on
 async function addWorksOn(assetID, employeeID) {
     try {
@@ -842,62 +811,6 @@ async function addCabling(length, type, currentRating, pcableType, bandwidth, dc
     }
 }
 
-=======
-// Search functionality
-// Condtion ex: const conditions = [{ attribute: 'status', operator: '=', value: 'Operational', logic: 'AND'}]
-
-async function searchAssets(conditions) {
-    try {
-        return await withOracleDB(async (connection) => {
-            // Construct the base SQL query (Selects everything)
-            let query = 'SELECT * FROM Asset WHERE 1=1';
-
-            // Array to store condition values
-            let values = [];
-            
-            // Dynamically build the WHERE conditions
-            if (conditions) {
-                conditions.forEach((condition) => {
-                    const { attribute, operator, value, logic } = condition;
-
-                    // Handle different logic (AND/OR)
-
-                    query += `${logic} ${attribute} ${operator} ${value}`;
-
-                    values.push(value);
-                });
-            }
-
-            // Execute the query with dynamically added conditions
-            const result = await connection.execute(query, values, { outFormat: oracledb.OUT_FORMAT_OBJECT });
-            return result.rows;
-        });
-    } catch (error) {
-        console.error('Error searching assets:', error);
-        throw error;
-    }
-}
-
-// Projection
-async function projection(relationName, selectedColumns) {
-    try {
-        return await withDatabaseConnection(async (connection) => {
-            // Build the SQL query dynamically with the selected columns
-            const columns = selectedColumns.join(', '); // Concatenate columns
-            const query = `SELECT ${columns} FROM ${relationName}`;
-
-            // Execute the query and return the results
-            const result = await connection.execute(query);
-            return result.rows; // Assuming the result has a `rows` property with the data
-        });
-    } catch (error) {
-        console.error("Error executing projection:", error);
-        throw error;
-    }
-}
-
-
->>>>>>> cede-test
 // Keep the original datacenter functions for backward compatibility
 async function getAllDataCenters() {
     return await getAllBranches();
@@ -920,14 +833,12 @@ module.exports = {
     getAssetDetails,
     getEmployeesByBranch,
     addEmployee,
-<<<<<<< HEAD
     addWorksOn,
     addMaintenanceRecord,
     addRack,
     addCabling,
-=======
     deleteEmployee,
->>>>>>> cede-test
+
     // Keep backward compatibility
     getAllDataCenters,
     getEquipmentByDataCenter,
