@@ -72,7 +72,6 @@ async function checkDbConnection() {
 // Fetches and displays branches
 function populateBranchesTable() {
     const tableBody = document.querySelector('#branchesTable tbody');   
-    console.log(window.branches);    
 
     window.branches.forEach(branch => {
         const row = tableBody.insertRow();
@@ -94,31 +93,6 @@ function populateBranchesTable() {
     });
 }
 
-// Function to populate branch dropdowns in forms
-function populateBranchesDropdowns() {
-    const assetBranchDropdown = document.getElementById('assetBranch');
-    const employeeBranchDropdown = document.getElementById('employeeBranch');
-    
-    if (assetBranchDropdown) {
-        assetBranchDropdown.innerHTML = '<option value="">Select Branch</option>';
-        branches.forEach(branch => {
-            const option = document.createElement('option');
-            option.value = branch.BRANCH_ID;
-            option.textContent = branch.NAME;
-            assetBranchDropdown.appendChild(option);
-        });
-    }
-    
-    if (employeeBranchDropdown) {
-        employeeBranchDropdown.innerHTML = '<option value="">Select Branch</option>';
-        branches.forEach(branch => {
-            const option = document.createElement('option');
-            option.value = branch.BRANCH_ID;
-            option.textContent = branch.NAME;
-            employeeBranchDropdown.appendChild(option);
-        });
-    }
-}
 
 // Function to view assets for a specific branch
 async function viewBranchAssets(branch) {
@@ -1094,34 +1068,6 @@ function viewBranchRacks(branchId, branchClass = '') {
     });
 }
 
-// Function to populate the branch selector dropdowns
-function populateBranchSelector() {
-    const selectorElement1 = document.getElementById('branchSelector1');
-    const selectorElement2 = document.getElementById('branchSelector2');
-    
-    // Clear existing options (except the default)
-    selectorElement1.innerHTML = '<option value="">-- Select Branch ID --</option>';
-    selectorElement2.innerHTML = '<option value="">-- Select Branch ID --</option>';
-        
-    // Add options to both selectors
-    window.branches.forEach(branch => {
-        // First selector
-        const option1 = document.createElement('option');
-        option1.value = branch.BRANCH_ID;
-        option1.textContent = `Branch ID: ${branch.BRANCH_ID} - ${branch.NAME}`;
-        selectorElement1.appendChild(option1);
-        
-        // Second selector
-        const option2 = document.createElement('option');
-        option2.value = branch.BRANCH_ID;
-        option2.textContent = `Branch ID: ${branch.BRANCH_ID} - ${branch.NAME}`;
-        selectorElement2.appendChild(option2);
-    });
-    
-    // Store branches in global variable for reference
-    window.branches = branches;
-}
-
 // Function to view data for a specific branch
 function viewBranchData() {
     // Add a class to differentiate data from different branches
@@ -1220,15 +1166,9 @@ function updateTables() {
     // Clear all tables first
     clearAllTables();
     populateBranchesTable();
-    populateBranchesDropdowns();
-    populateBranchSelector();
+
     
     window.branches.forEach(selectedBranch => {
-        // Update the selected branch display
-        document.getElementById('selectedBranch').textContent = `Selected Branch: ${selectedBranch.NAME} (ID: ${selectedBranch.BRANCH_ID})`;
-        document.getElementById('selectedBranch').style.display = 'block';
-        document.getElementById('branchComparisonHeader').style.display = 'none';
-        document.getElementById('branchComparisonLegend').style.display = 'none';
         // Fetch and display data for the selected branch
         viewBranchAssets(selectedBranch);
         viewBranchEmployees(selectedBranch, '');
@@ -1241,12 +1181,9 @@ function updateTables() {
         viewBranchServers(selectedBranch, '');
         viewBranchStorage(selectedBranch, '');
         viewBranchRacks(selectedBranch, '');
-
     });
     // Show all sections
     showAllSections();
-
-
 }
 
 function showAllSections() {
