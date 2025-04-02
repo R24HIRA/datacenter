@@ -304,6 +304,16 @@ INSERT INTO works_on (asset_id, employee_id) VALUES (2, 3);
 INSERT INTO works_on (asset_id, employee_id) VALUES (4, 7);
 INSERT INTO works_on (asset_id, employee_id) VALUES (3, 5);
 INSERT INTO works_on (asset_id, employee_id) VALUES (5, 8);
+INSERT INTO works_on (asset_id, employee_id) VALUES (2, 1);
+INSERT INTO works_on (asset_id, employee_id) VALUES (3, 1);
+INSERT INTO works_on (asset_id, employee_id) VALUES (4, 1);
+INSERT INTO works_on (asset_id, employee_id) VALUES (5, 1);
+INSERT INTO works_on (asset_id, employee_id) VALUES (6, 1);
+INSERT INTO works_on (asset_id, employee_id) VALUES (7, 1);
+INSERT INTO works_on (asset_id, employee_id) VALUES (8, 1);
+INSERT INTO works_on (asset_id, employee_id) VALUES (9, 1);
+INSERT INTO works_on (asset_id, employee_id) VALUES (10, 1);
+
 
 INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (11, 20, 'Grid', 240);
 INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (12, 30, 'Generator', 220);

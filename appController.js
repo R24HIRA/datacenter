@@ -264,4 +264,91 @@ router.post('/api/datacenters', async (req, res) => {
     }
 });
 
+router.get('/api/assets/:id/details', async (req, res) => {
+    try {
+        const result = await appService.getAssetDetails(req.params.id);
+        res.json({ data: result });
+    } catch (err) {
+        console.error('Error fetching asset details:', err);
+        res.status(500).json({ success: false });
+    }
+});
+
+// Update asset
+router.put('/api/assets/:id', async (req, res) => {
+    try {
+        const { status, last_service_date, install_date, branch_id } = req.body;
+        const result = await appService.updateAsset(req.params.id, status, last_service_date, install_date, branch_id);
+        res.json({ success: result });
+    } catch (err) {
+        console.error('Error updating asset:', err);
+        res.status(500).json({ success: false });
+    }
+});
+
+// Search assets with dynamic filters
+router.post('/api/assets/search', async (req, res) => {
+    try {
+        const { conditions } = req.body;
+        const result = await appService.searchAssets(conditions);
+        res.json({ data: result });
+    } catch (err) {
+        console.error('Error searching assets:', err);
+        res.status(500).json({ success: false });
+    }
+});
+
+// Projection query
+router.post('/api/projection', async (req, res) => {
+    try {
+        const { relationName, selectedColumns } = req.body;
+        const result = await appService.projection(relationName, selectedColumns);
+        res.json({ data: result });
+    } catch (err) {
+        console.error('Error performing projection:', err);
+        res.status(500).json({ success: false });
+    }
+});
+
+// Aggregation and analytics endpoints
+router.get('/api/stats/max-voltage', async (req, res) => {
+    try {
+        const result = await appService.maxVoltPowerSource();
+        res.json({ data: result });
+    } catch (err) {
+        console.error('Error getting max voltages:', err);
+        res.status(500).json({ success: false });
+    }
+});
+
+router.get('/api/stats/max-average-voltage', async (req, res) => {
+    try {
+        const result = await appService.maxAverageVoltagePowerSource();
+        res.json({ data: result });
+    } catch (err) {
+        console.error('Error getting max avg voltages:', err);
+        res.status(500).json({ success: false });
+    }
+});
+
+router.get('/api/stats/valid-branches', async (req, res) => {
+    try {
+        const result = await appService.validBranch();
+        res.json({ data: result });
+    } catch (err) {
+        console.error('Error getting valid branches:', err);
+        res.status(500).json({ success: false });
+    }
+});
+
+router.get('/api/stats/rack-asset-workers', async (req, res) => {
+    try {
+        const result = await appService.allRackAssetEmployees();
+        res.json({ data: result });
+    } catch (err) {
+        console.error('Error getting rack asset workers:', err);
+        res.status(500).json({ success: false });
+    }
+});
+
 module.exports = router; 
