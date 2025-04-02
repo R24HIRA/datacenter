@@ -11,54 +11,14 @@
  *   HTML structure.
  * 
  */
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize the page
-    initPage();
+// document.addEventListener('DOMContentLoaded', function() {
+//     // Initialize the page
+//     initPage();
     
-    // Default to viewing the first tab
-    document.getElementById('viewTab').style.display = 'block';
-});
-
-document.getElementById("searchForm").addEventListener("submit", async function (event) {
-    event.preventDefault(); // Prevent default form submission
-
-    // Get the values from the form inputs
-    const status = document.getElementById("status").value;
-    const installDate = document.getElementById("install_date").value;
-    const logic = document.getElementById("logic").value || 'AND'; // Default to 'AND' if empty
-
-    // Prepare the conditions for the search
-    const conditions = [];
-
-    if (status) {
-        conditions.push({
-            attribute: 'status',
-            operator: '=',
-            value: status,
-            logic: ''
-        });
-    }
-
-    if (installDate) {
-        conditions.push({
-            attribute: 'install_date',
-            operator: '>',
-            value: installDate,
-            logic: logic
-        });
-    }
-
-    try {
-        // Call the searchAssets function with the prepared conditions
-        const results = await searchAssets(conditions);
-
-        // Display the results
-        const resultsContainer = document.getElementById('results');
-        resultsContainer.innerHTML = `<pre>${JSON.stringify(results, null, 2)}</pre>`;
-    } catch (error) {
-        console.error('Error fetching assets:', error);
-    }
-});
+//     // Default to viewing the first tab
+//     document.getElementById('viewTab').style.display = 'block';
+// });
+window.branches = {};
 
 // The searchAssets function (simulated for this example)
 async function searchAssets(conditions) {
@@ -73,20 +33,6 @@ async function searchAssets(conditions) {
             resolve(fakeResults);
         }, 1000);
     });
-}
-// Function to initialize the page
-function initPage() {
-// Check database connection
-checkDatabaseConnection();
-
-// Populate data
-populateAllTables();
-
-// Initialize operators for the first condition row
-const initialAttributeSelect = document.querySelector('#branchConditions .condition-row:first-child .condition-attribute');
-if (initialAttributeSelect) {
-        updateOperatorOptions(initialAttributeSelect);
-    }
 }
 
 // This function checks the database connection and updates its status on the frontend.
@@ -124,53 +70,33 @@ async function checkDbConnection() {
 }
 
 // Fetches and displays branches
-async function fetchAndDisplayBranches() {
+function populateBranchesTable() {
     const tableElement = document.getElementById('branchesTable');
     const tableBody = tableElement.querySelector('tbody');
 
-    const response = await fetch('/api/branches', {
-        method: 'GET'
+    window.branches.forEach(branch => {
+        const row = tableBody.insertRow();
+        
+        // Create and populate cells
+        const idCell = row.insertCell(0);
+        idCell.textContent = branch.BRANCH_ID;
+        
+        const nameCell = row.insertCell(1);
+        nameCell.textContent = branch.NAME;
+        
+        const locationCell = row.insertCell(2);
+        locationCell.textContent = branch.LOCATION;
+        
+        const actionsCell = row.insertCell(3);
+        actionsCell.innerHTML = `
+            <button onclick="viewBranchAssets(${branch.BRANCH_ID}, '${branch.NAME}')">View Assets</button>
+            <button onclick="viewBranchEmployees(${branch.BRANCH_ID}, '${branch.NAME}')">View Employees</button>
+        `;
     });
-
-    try {
-        const responseData = await response.json();
-        const branches = responseData.data;
-
-        // Always clear old, already fetched data before new fetching process.
-        if (tableBody) {
-            tableBody.innerHTML = '';
-        }
-
-        branches.forEach(branch => {
-            const row = tableBody.insertRow();
-            
-            // Create and populate cells
-            const idCell = row.insertCell(0);
-            idCell.textContent = branch.BRANCH_ID;
-            
-            const nameCell = row.insertCell(1);
-            nameCell.textContent = branch.NAME;
-            
-            const locationCell = row.insertCell(2);
-            locationCell.textContent = branch.LOCATION;
-            
-            const actionsCell = row.insertCell(3);
-            actionsCell.innerHTML = `
-                <button onclick="viewBranchAssets(${branch.BRANCH_ID}, '${branch.NAME}')">View Assets</button>
-                <button onclick="viewBranchEmployees(${branch.BRANCH_ID}, '${branch.NAME}')">View Employees</button>
-            `;
-        });
-
-        // Populate dropdowns
-        populateBranchDropdowns(branches);
-    } catch (error) {
-        console.error('Error fetching branches:', error);
-    }
 }
 
 // Function to populate branch dropdowns in forms
-function populateBranchDropdowns(branches) {
-    populateBranchSelector(branches);
+function populateBranchesDropdowns() {
     const assetBranchDropdown = document.getElementById('assetBranch');
     const employeeBranchDropdown = document.getElementById('employeeBranch');
     
@@ -680,24 +606,6 @@ async function addDateUpdate(event) {
         messageElement.textContent = "Error adding date update record!";
         messageElement.style.color = 'red';
     }
-}
-
-
-// Function to check database connection
-function checkDatabaseConnection() {
-    // In a real application, this would be an API call to check database connection status
-    const dbStatus = document.getElementById('dbStatus');
-    const loadingGif = document.getElementById('loadingGif');
-    
-    // Show loading indicator
-    loadingGif.style.display = 'inline';
-    
-    // This would be replaced with a real API call
-    // For now, set status to "Not Connected" since there's no mock data
-    loadingGif.style.display = 'none';
-    dbStatus.style.display = 'inline';
-    dbStatus.textContent = 'Not Connected';
-    dbStatus.style.color = 'red';
 }
 
 // Toggle fields based on asset type selection
@@ -1216,9 +1124,8 @@ function viewBranchRacks(branchId, branchClass = '') {
     });
 }
 
-
 // Function to populate the branch selector dropdowns
-function populateBranchSelector(branches) {
+function populateBranchSelector() {
     const selectorElement1 = document.getElementById('branchSelector1');
     const selectorElement2 = document.getElementById('branchSelector2');
     
@@ -1227,7 +1134,7 @@ function populateBranchSelector(branches) {
     selectorElement2.innerHTML = '<option value="">-- Select Branch ID --</option>';
         
     // Add options to both selectors
-    branches.forEach(branch => {
+    window.branches.forEach(branch => {
         // First selector
         const option1 = document.createElement('option');
         option1.value = branch.BRANCH_ID;
@@ -1319,22 +1226,26 @@ function viewComparedBranches() {
 }
 
 // Function to view data for a specific branch
-function viewBranchData(branchId, isFirstBranch) {
+function viewBranchData() {
     // Add a class to differentiate data from different branches
     const rowClass = isFirstBranch ? 'branch1-data' : 'branch2-data';
     
+    window.branches.forEach(branch => {
+        branchId = branch.BRANCH_ID;
+        viewBranchAssets(branchId, rowClass);
+        viewBranchEmployees(branchId, rowClass);
+        viewBranchMaintenance(branchId, rowClass);
+        viewBranchRackAssets(branchId, rowClass);
+        viewBranchPowerSources(branchId, rowClass);
+        viewBranchCabling(branchId, rowClass);
+        viewBranchPowerCabling(branchId, rowClass);
+        viewBranchDataCabling(branchId, rowClass);
+        viewBranchServers(branchId, rowClass);
+        viewBranchStorage(branchId, rowClass);
+        viewBranchRacks(branchId, rowClass);
+    })
     // Fetch and display all branch-specific data
-    viewBranchAssets(branchId, rowClass);
-    viewBranchEmployees(branchId, rowClass);
-    viewBranchMaintenance(branchId, rowClass);
-    viewBranchRackAssets(branchId, rowClass);
-    viewBranchPowerSources(branchId, rowClass);
-    viewBranchCabling(branchId, rowClass);
-    viewBranchPowerCabling(branchId, rowClass);
-    viewBranchDataCabling(branchId, rowClass);
-    viewBranchServers(branchId, rowClass);
-    viewBranchStorage(branchId, rowClass);
-    viewBranchRacks(branchId, rowClass);
+
 }
 
 // Function to clear all tables
@@ -1361,46 +1272,29 @@ function clearAllTables() {
     });
 }
 
-// Function to populate all tables with initial data
-function populateAllTables() {
-    // Fetch and display branches
-    fetchAndDisplayBranches();
-    
-    // Fetch and display users (which are global, not branch-specific)
-    fetchAndDisplayUsers();
-}
+async function fetchAllBranches() {
 
-// Function to fetch and display branches
-async function fetchAndDisplayBranches() {
     const response = await fetch('/api/branches', {
         method: 'GET'
     });
 
     try {
         const responseData = await response.json();
-        const branches = responseData.data;
+        window.branches = responseData.data;
 
-        const tableBody = document.querySelector('#branchesTable tbody');
-        tableBody.innerHTML = '';
-        branches.forEach(branch => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-                <td>${branch.BRANCH_ID}</td>
-                <td>${branch.NAME}</td>
-                <td>${branch.LOCATION}</td>
-                <td>
-                    <button onclick="editBranch(${branch.BRANCH_ID})">Update</button>
-                    <button onclick="deleteBranch(${branch.BRANCH_ID})">Delete</button>
-                </td>
-            `;
-            tableBody.appendChild(row);
-        });
-
-        // Populate dropdowns
-        populateBranchDropdowns(branches);
     } catch (error) {
         console.error('Error fetching branches:', error);
-    }            
+    }
+}
+
+// Function to populate all tables with initial data
+function populateAllTables() {
+    clearAllTables();
+    populateBranchesTable();
+    populateBranchesDropdowns();
+    populateBranchSelector();
+    updateTables();
+    fetchAndDisplayUsers();
 }
 
 // Function to fetch and display users
@@ -1426,42 +1320,40 @@ function fetchAndDisplayUsers() {
     });
 }
 
-// Function to handle viewing selected branch
-function viewSelectedBranch() {
-    const selectorElement = document.getElementById('branchSelector1');
-    const selectedBranch = selectorElement.value;
-    
-    if (!selectedBranch) {
-        alert('Please select a branch to view.');
-        return;
-    }
-    
+// Function to update all tables
+function updateTables() {
+
     // Clear all tables first
     clearAllTables();
     
-    // Find the branch by ID
-    const branch = window.branches.find(b => b.branch_id == selectedBranch);
-    
-    // Update the selected branch display
-    document.getElementById('selectedBranch').textContent = `Selected Branch: ${branch.name} (ID: ${branch.branch_id})`;
-    document.getElementById('selectedBranch').style.display = 'block';
-    document.getElementById('branchComparisonHeader').style.display = 'none';
-    document.getElementById('branchComparisonLegend').style.display = 'none';
-    
-    // Fetch and display data for the selected branch
-    viewBranchAssets(selectedBranch, '');
-    viewBranchEmployees(selectedBranch, '');
-    viewBranchMaintenance(selectedBranch, '');
-    viewBranchRackAssets(selectedBranch, '');
-    viewBranchPowerSources(selectedBranch, '');
-    viewBranchCabling(selectedBranch, '');
-    viewBranchPowerCabling(selectedBranch, '');
-    viewBranchDataCabling(selectedBranch, '');
-    viewBranchServers(selectedBranch, '');
-    viewBranchStorage(selectedBranch, '');
-    viewBranchRacks(selectedBranch, '');
-    
+    window.branches.forEach(selectedBranch => {
+        // Update the selected branch display
+        document.getElementById('selectedBranch').textContent = `Selected Branch: ${branch.name} (ID: ${branch.branch_id})`;
+        document.getElementById('selectedBranch').style.display = 'block';
+        document.getElementById('branchComparisonHeader').style.display = 'none';
+        document.getElementById('branchComparisonLegend').style.display = 'none';
+        
+        // Fetch and display data for the selected branch
+        viewBranchAssets(selectedBranch, '');
+        viewBranchEmployees(selectedBranch, '');
+        viewBranchMaintenance(selectedBranch, '');
+        viewBranchRackAssets(selectedBranch, '');
+        viewBranchPowerSources(selectedBranch, '');
+        viewBranchCabling(selectedBranch, '');
+        viewBranchPowerCabling(selectedBranch, '');
+        viewBranchDataCabling(selectedBranch, '');
+        viewBranchServers(selectedBranch, '');
+        viewBranchStorage(selectedBranch, '');
+        viewBranchRacks(selectedBranch, '');
+
+    });
     // Show all sections
+    showAllSections();
+
+
+}
+
+function showAllSections() {
     document.getElementById('assetsSection').style.display = 'block';
     document.getElementById('employeesSection').style.display = 'block';
     document.getElementById('maintenanceSection').style.display = 'block';
@@ -1752,6 +1644,7 @@ function evaluateCondition(branch, condition) {
 
 // Display filtered branches in the table
 function displayFilteredBranches(branches) {
+    viewSelectedBranch(branches);
     const tableBody = document.querySelector('#branchesTable tbody');
     tableBody.innerHTML = '';
     
@@ -1779,20 +1672,7 @@ function displayFilteredBranches(branches) {
     });
 }
 
-
-// ---------------------------------------------------------------
-// Initializes the webpage functionalities.
-// Add or remove event listeners based on the desired functionalities.
-window.onload = function() {
-    // Check database connection on page load
-    checkDbConnection();
-    
-    // Set up periodic checking of the database connection (every 10 seconds)
-    setInterval(checkDbConnection, 10000);
-    
-    fetchAndDisplayBranches();
-    
-    // Set up form event listeners
+function addEventListeners() {
     const addBranchForm = document.getElementById('addBranchForm');
     if (addBranchForm) {
         addBranchForm.addEventListener('submit', addBranch);
@@ -1827,4 +1707,22 @@ window.onload = function() {
     if (addDateUpdateForm) {
         addDateUpdateForm.addEventListener('submit', addDateUpdate);
     }
+}
+async function initPage() {
+    // Check database connection on page load
+    checkDbConnection();
+    
+    // Set up periodic checking of the database connection (every 10 seconds)
+    setInterval(checkDbConnection, 10000);
+    await fetchAllBranches();
+    populateAllTables();
+    addEventListeners();    
+
+}
+
+// ---------------------------------------------------------------
+// Initializes the webpage functionalities.
+// Add or remove event listeners based on the desired functionalities.
+window.onload = function() {
+    initPage();
 }; 

@@ -898,7 +898,6 @@ async function addCabling(length, type, currentRating, pcableType, bandwidth, dc
     }
 }
 
-
 module.exports = {
     testOracleConnection,
     getAllBranches,
