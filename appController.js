@@ -13,18 +13,114 @@ router.get('/', (req, res) => {
 // Modify or extend these routes based on your project's needs.
 router.get('/check-db-connection', async (req, res) => {
     try {
+        console.log('Checking database connection...');
         const isConnect = await appService.testOracleConnection();
         if (isConnect) {
+            console.log('Database connection successful');
             res.send('connected');
         } else {
+            console.log('Database connection failed');
             res.send('unable to connect');
         }
     } catch (err) {
         console.error('Error checking database connection:', err);
-        res.status(500).send('Error checking connection');
+        res.status(500).send('Error checking connection: ' + err.message);
     }
 });
 
+// Branches endpoints
+router.get('/api/branches', async (req, res) => {
+    try {
+        const branches = await appService.getAllBranches();
+        res.json({ data: branches });
+    } catch (err) {
+        console.error('Error fetching branches:', err);
+        res.status(500).json({ success: false, error: 'Failed to fetch branches' });
+    }
+});
+
+router.post('/api/branches', async (req, res) => {
+    try {
+        const { name, location } = req.body;
+        const result = await appService.addBranch(name, location);
+        if (result) {
+            res.json({ success: true });
+        } else {
+            res.status(500).json({ success: false });
+        }
+    } catch (err) {
+        console.error('Error adding branch:', err);
+        res.status(500).json({ success: false, error: 'Failed to add branch' });
+    }
+});
+
+// Assets endpoints
+router.get('/api/branches/:id/assets', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const assets = await appService.getAssetsByBranch(branchId);
+        res.json({ data: assets });
+    } catch (err) {
+        console.error(`Error fetching assets for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch assets' });
+    }
+});
+
+router.post('/api/assets', async (req, res) => {
+    try {
+        const { status, last_service_date, install_date, branch_id } = req.body;
+        const result = await appService.addAsset(status, last_service_date, install_date, branch_id);
+        if (result) {
+            res.json({ success: true });
+        } else {
+            res.status(500).json({ success: false });
+        }
+    } catch (err) {
+        console.error('Error adding asset:', err);
+        res.status(500).json({ success: false, error: 'Failed to add asset' });
+    }
+});
+
+// Employees endpoints
+router.get('/api/branches/:id/employees', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const employees = await appService.getEmployeesByBranch(branchId);
+        res.json({ data: employees });
+    } catch (err) {
+        console.error(`Error fetching employees for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch employees' });
+    }
+});
+
+router.post('/api/employees', async (req, res) => {
+    try {
+        const { job_title, branch_id } = req.body;
+        const result = await appService.addEmployee(job_title, branch_id);
+        if (result) {
+            res.json({ success: true });
+        } else {
+            res.status(500).json({ success: false });
+        }
+    } catch (err) {
+        console.error('Error adding employee:', err);
+        res.status(500).json({ success: false, error: 'Failed to add employee' });
+    }
+});
+
+// Asset details endpoint
+router.get('/api/assets/:id/details', async (req, res) => {
+    try {
+        const assetId = req.params.id;
+        const details = await appService.getAssetDetails(assetId);
+        res.json({ data: details });
+    } catch (err) {
+        console.error(`Error fetching details for asset ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch asset details' });
+    }
+});
+
+// Keep the original datacenters endpoints for backward compatibility
 router.get('/api/datacenters', async (req, res) => {
     try {
         const datacenters = await appService.getAllDataCenters();
@@ -35,7 +131,6 @@ router.get('/api/datacenters', async (req, res) => {
     }
 });
 
-// Example route for equipment in a data center
 router.get('/api/datacenters/:id/equipment', async (req, res) => {
     try {
         const dcId = req.params.id;
@@ -47,7 +142,6 @@ router.get('/api/datacenters/:id/equipment', async (req, res) => {
     }
 });
 
-// Example POST route for adding a new data center
 router.post('/api/datacenters', async (req, res) => {
     try {
         const { name, location, capacity } = req.body;

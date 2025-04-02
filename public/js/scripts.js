@@ -17,22 +17,33 @@ async function checkDbConnection() {
     const statusElem = document.getElementById('dbStatus');
     const loadingGifElem = document.getElementById('loadingGif');
 
-    const response = await fetch('/check-db-connection', {
-        method: "GET"
-    });
+    try {
+        const response = await fetch('/check-db-connection', {
+            method: "GET"
+        });
 
-    // Hide the loading GIF once the response is received.
-    loadingGifElem.style.display = 'none';
-    // Display the statusElem's text in the placeholder.
-    statusElem.style.display = 'inline';
+        // Hide the loading GIF once the response is received.
+        loadingGifElem.style.display = 'none';
+        // Display the statusElem's text in the placeholder.
+        statusElem.style.display = 'inline';
 
-    response.text()
-    .then((text) => {
+        const text = await response.text();
         statusElem.textContent = text;
-    })
-    .catch((error) => {
-        statusElem.textContent = 'connection timed out';  // Adjust error handling if required.
-    });
+        
+        // Set status element color based on connection status
+        if (text === 'connected') {
+            statusElem.style.color = 'green';
+        } else {
+            statusElem.style.color = 'red';
+        }
+    } catch (error) {
+        console.error('Error checking DB connection:', error);
+        // Make sure we hide the loading gif and show an error message in case of errors
+        loadingGifElem.style.display = 'none';
+        statusElem.style.display = 'inline';
+        statusElem.textContent = 'connection error';  
+        statusElem.style.color = 'red';
+    }
 }
 
 // Fetches and displays branches
@@ -583,7 +594,12 @@ async function addDateUpdate(event) {
 // Initializes the webpage functionalities.
 // Add or remove event listeners based on the desired functionalities.
 window.onload = function() {
+    // Check database connection on page load
     checkDbConnection();
+    
+    // Set up periodic checking of the database connection (every 10 seconds)
+    setInterval(checkDbConnection, 10000);
+    
     fetchAndDisplayBranches();
     
     // Set up form event listeners
