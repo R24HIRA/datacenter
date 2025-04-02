@@ -200,11 +200,11 @@ async function addServer(assetId, serverType, ipAddress) {
     }
 }
 
-// Add server (helper for addRackAsset)
+// Add storage (helper for addRackAsset)
 async function addStorage(assetId, capacity, storageType) {
     try {
         return await withOracleDB(async (connection) => {
-            // Insert the power source
+            // Insert the storage
             const result = await connection.execute(
                 `INSERT INTO Storage (asset_id, capacity, storage_type) 
                  VALUES (:assetId, :capacity, :storageType)`,
@@ -490,6 +490,8 @@ async function addEmployee(jobTitle, branchId) {
                         if (jobTitle.includes('Engineer')) department = 'Engineering';
                         else if (jobTitle.includes('Manager')) department = 'Management';
                         else if (jobTitle.includes('Tech')) department = 'Technical';
+                        else if (jobTitle.includes('Supervisor') || jobTitle.includes('Recruiter')) department = 'HR';
+                        else if (jobTitle.includes('Analyst')) department = 'Analytics';
                         
                         await connection.execute(
                             'INSERT INTO WorksIn (job_title, department) VALUES (:jobTitle, :department)',
@@ -520,6 +522,217 @@ async function addEmployee(jobTitle, branchId) {
     }
 }
 
+// Add new Rack
+async function addRack(rackSize) {
+    try {
+        return await withOracleDB(async (connection) => {
+            // Insert the Rack
+            const result = await connection.execute(
+                `INSERT INTO Rack (rack_size) 
+                 VALUES (:rackSize)`,
+                [rackSize],
+                { autoCommit: true }
+            );
+            return result.rowsAffected && result.rowsAffected > 0;
+        })
+    } catch (err) {
+        console.error('Error adding Rack:', err);
+        return false;
+    }
+}
+
+//Add new maintenance record
+async function addMaintenanceRecord(updateSpecs, assetMaintained, employeeID, updateDate) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                //Check DateUpdated exists
+                let dateExist = false;
+                try {const checkDate = await connection.execute(
+                    'SELECT 1 FROM DateUpdated WHERE update_specs = :updateSpecs AND asset_maintained = :assetMaintained',
+                    [updateSpecs, assetMaintained]
+                );
+                dateExist = checkDate.rows.length > 0;
+                } catch (e) {
+                    console.log('DateUpdated table access failed:', e.message);
+                }
+                
+                //Insert into DateUpdated if necessary
+                if (!dateExist) {
+                    try {
+                        await connection.execute(
+                            'INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES (:updateSpecs, :assetMaintained, :updateDate)',
+                            [updateSpecs, assetMaintained, updateDate],
+                            { autoCommit: true }
+                        );
+                    } catch (e) {
+                        console.log('Error inserting DateUpdated:', e.message);
+                        return false;
+                    }
+                }
+
+                //Check employee exists
+                let employeeExists = false;
+                try {const checkEmployee = await connection.execute(
+                    'SELECT 1 FROM Employees WHERE employee_id = :employeeID',
+                    [employeeID]
+                );
+                employeeExists = checkEmployee.rows.length > 0;
+                } catch (e) {
+                    console.log('Employee access failed:', e.message);
+                }
+                
+                if (!employeeExists) {
+                    console.log('Employee does not exist. Cannot insert maintenance record.');
+                    return false;
+                }
+                
+                // Insert the Maintenance record
+                const result = await connection.execute(
+                    `INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) 
+                     VALUES (:updateSpecs, :assetMaintained, :employeeID)`,
+                    [updateSpecs, assetMaintained, employeeID],
+                    { autoCommit: true }
+                );
+
+                return result.rowsAffected && result.rowsAffected > 0;
+            } catch (e) {
+                console.log('Error inserting maintenance record:', e.message);
+                return false;
+            }
+        })
+    } catch (err) {
+        console.error('Error adding maintencance record:', err);
+        return false;
+    }
+}
+
+// Add new works on
+async function addWorksOn(assetID, employeeID) {
+    try {
+        return await withOracleDB(async (connection) => {
+
+            //Check asset exists
+            let assetExists = false;
+                try {const checkAsset = await connection.execute(
+                    'SELECT 1 FROM Asset WHERE asset_id = :assetID',
+                    [assetID]
+                );
+                assetExists = checkAsset.rows.length > 0;
+                } catch (e) {
+                    console.log('Asset access failed:', e.message);
+                }
+                
+                if (!assetExists) {
+                    console.log('Asset does not exist. Cannot insert works_on.');
+                    return false;
+                }
+
+            //Check employee exists
+            let employeeExists = false;
+                try {const checkEmployee = await connection.execute(
+                    'SELECT 1 FROM Employees WHERE employee_id = :employeeID',
+                    [employeeID]
+                );
+                employeeExists = checkEmployee.rows.length > 0;
+                } catch (e) {
+                    console.log('Employee access failed:', e.message);
+                }
+                
+                if (!employeeExists) {
+                    console.log('Employee does not exist. Cannot insert works_on.');
+                    return false;
+                }
+
+            // Insert the works_on
+            const result = await connection.execute(
+                `INSERT INTO works_on (asset_id, employee_id) 
+                 VALUES (:assetID, :employeeID)`,
+                [assetID, employeeID],
+                { autoCommit: true }
+            );
+            return result.rowsAffected && result.rowsAffected > 0;
+        })
+    } catch (err) {
+        console.error('Error adding works_on:', err);
+        return false;
+    }
+}
+
+// Add data cable (helper for addCabling)
+async function addDataCable(cablingID, bandwidth, dcableType) {
+    try {
+        return await withOracleDB(async (connection) => {
+            // Insert the server
+            const result = await connection.execute(
+                `INSERT INTO Data_Cables (cable_id, bandwidth, d_cable_type) 
+                 VALUES (:cablingID, :bandwidth, :dcableType)`,
+                [cablingID, bandwidth, dcableType],
+                { autoCommit: true }
+            );
+            return result.rowsAffected && result.rowsAffected > 0;
+        })
+    } catch (err) {
+        console.error('Error adding Data Cable:', err);
+        return false;
+    }
+}
+
+// Add power Cable (helper for addCabling)
+async function addPowerCable(cablingID, currentRating, pcableType) {
+    try {
+        return await withOracleDB(async (connection) => {
+            // Insert the power cabling
+            const result = await connection.execute(
+                `INSERT INTO Power_Cables (cable_id, current_rating, p_cable_type) 
+                 VALUES (:cablingID, :currentRating, :pcableType)`,
+                [cablingID, currentRating, pcableType],
+                { autoCommit: true }
+            );
+            return result.rowsAffected && result.rowsAffected > 0;
+        })
+    } catch (err) {
+        console.error('Error adding Power Cable:', err);
+        return false;
+    }
+}
+
+// Add cabling
+async function addCabling(length, type, currentRating, pcableType, bandwidth, dcableType) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                // Insert the cabling
+                const result = await connection.execute(
+                    `INSERT INTO Cabling (length) 
+                     VALUES (:length)
+                     RETURNING cable_id INTO :id`,
+                     {
+                        length,
+                        id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
+                    },
+                    { autoCommit: true }
+                );
+                const cablingID = result.outBinds.id[0];
+
+                if (type == 'Power') {
+                    await addPowerCable(cablingID, currentRating, pcableType);
+                } else if (type == 'Data') {
+                    await addDataCable(cablingID, bandwidth, dcableType);
+                }
+
+                return result.rowsAffected && result.rowsAffected > 0;
+            } catch (e) {
+                console.log('Error inserting cabling:', e.message);
+                return false;
+            }
+        })
+    } catch (err) {
+        console.error('Error adding cabling:', err);
+        return false;
+    }
+}
+
 // Keep the original datacenter functions for backward compatibility
 async function getAllDataCenters() {
     return await getAllBranches();
@@ -542,6 +755,10 @@ module.exports = {
     getAssetDetails,
     getEmployeesByBranch,
     addEmployee,
+    addWorksOn,
+    addMaintenanceRecord,
+    addRack,
+    addCabling,
     // Keep backward compatibility
     getAllDataCenters,
     getEquipmentByDataCenter,
