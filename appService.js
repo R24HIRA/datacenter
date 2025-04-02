@@ -898,18 +898,6 @@ async function addCabling(length, type, currentRating, pcableType, bandwidth, dc
     }
 }
 
-// Keep the original datacenter functions for backward compatibility
-async function getAllDataCenters() {
-    return await getAllBranches();
-}
-
-async function getEquipmentByDataCenter(dcId) {
-    return await getAssetsByBranch(dcId);
-}
-
-async function addDataCenter(name, location, capacity) {
-    return await addBranch(name, location);
-}
 
 module.exports = {
     testOracleConnection,
@@ -925,9 +913,4 @@ module.exports = {
     addRack,
     addCabling,
     deleteEmployee,
-
-    // Keep backward compatibility
-    getAllDataCenters,
-    getEquipmentByDataCenter,
-    addDataCenter
 }; 

@@ -150,10 +150,12 @@ router.post('/api/employees', async (req, res) => {
     }
 });
 
-<<<<<<< HEAD
+
 // Works on endpoints
 router.post('/api/works-on', async (req, res) => {
-=======
+
+});
+
 router.post('/api/deleteEmployee', async (req, res) => {
     console.log("endpoint reached");
 
@@ -173,7 +175,6 @@ router.post('/api/deleteEmployee', async (req, res) => {
 
 // Asset details endpoint
 router.get('/api/assets/:id/details', async (req, res) => {
->>>>>>> cede-test
     try {
         const { asset_id, employee_id } = req.body;
         const result = await appService.addWorksOn(asset_id, employee_id);
@@ -229,7 +230,7 @@ router.post('/api/cabling', async (req, res) => {
 // Keep the original datacenters endpoints for backward compatibility
 router.get('/api/datacenters', async (req, res) => {
     try {
-        const datacenters = await appService.getAllDataCenters();
+        const datacenters = await appService.getAllBranches();
         res.json({ data: datacenters });
     } catch (err) {
         console.error('Error fetching datacenters:', err);
@@ -240,7 +241,7 @@ router.get('/api/datacenters', async (req, res) => {
 router.get('/api/datacenters/:id/equipment', async (req, res) => {
     try {
         const dcId = req.params.id;
-        const equipment = await appService.getEquipmentByDataCenter(dcId);
+        const equipment = await appService.getAssetsByBranch(dcId);
         res.json({ data: equipment });
     } catch (err) {
         console.error(`Error fetching equipment for datacenter ${req.params.id}:`, err);
@@ -250,8 +251,8 @@ router.get('/api/datacenters/:id/equipment', async (req, res) => {
 
 router.post('/api/datacenters', async (req, res) => {
     try {
-        const { name, location, capacity } = req.body;
-        const result = await appService.addDataCenter(name, location, capacity);
+        const { name, location } = req.body;
+        const result = await appService.addBranch(name, location);
         if (result) {
             res.json({ success: true });
         } else {
