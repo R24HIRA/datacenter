@@ -14,6 +14,8 @@ DROP TABLE works_on CASCADE CONSTRAINTS;
 DROP TABLE Installer CASCADE CONSTRAINTS;
 DROP TABLE Asset CASCADE CONSTRAINTS;
 DROP TABLE Branch CASCADE CONSTRAINTS;
+DROP TABLE Storage CASCADE CONSTRAINTS;
+DROP TABLE Dserver CASCADE CONSTRAINTS;
 
 
 CREATE TABLE Installer (
@@ -123,12 +125,29 @@ CREATE TABLE Rack_Asset (
     asset_id INTEGER PRIMARY KEY,
     rack_location INTEGER NOT NULL,
     section_on_rack VARCHAR(255),
+    rack_unit_size INTEGER,
     power_source_id INTEGER NOT NULL,
     FOREIGN KEY (rack_location) REFERENCES Rack(rack_location)
         ON DELETE CASCADE,
     FOREIGN KEY (asset_id) REFERENCES Asset(asset_id)
         ON DELETE CASCADE,
     FOREIGN KEY (power_source_id) REFERENCES Power_Source(asset_id)
+);
+
+CREATE TABLE Dserver (
+    asset_id INTEGER PRIMARY KEY,
+    server_type VARCHAR(255),
+    ip_address VARCHAR(255),
+    FOREIGN KEY (asset_id) REFERENCES Rack_Asset(asset_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE Storage (
+    asset_id INTEGER PRIMARY KEY,
+    capacity INTEGER,
+    storage_type VARCHAR(255),
+    FOREIGN KEY (asset_id) REFERENCES Rack_Asset(asset_id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE Maintenance_Record (
@@ -147,6 +166,11 @@ INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2022-09-05', 'YY
 INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2023-11-12', 'YYYY-MM-DD'), 'Apple');
 INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2019-07-22', 'YYYY-MM-DD'), 'Dell');
 INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2023-05-14', 'YYYY-MM-DD'), 'Acer');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2022-06-10', 'YYYY-MM-DD'), 'Amazon');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2021-09-05', 'YYYY-MM-DD'), 'Microsoft');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2022-11-12', 'YYYY-MM-DD'), 'Apple');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2018-07-22', 'YYYY-MM-DD'), 'Dell');
+INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE('2022-05-14', 'YYYY-MM-DD'), 'Acer');
 
 INSERT INTO Rack (rack_size) VALUES (36);
 INSERT INTO Rack (rack_size) VALUES (48);
@@ -246,6 +270,17 @@ INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('
 INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Decommissioned', TO_DATE('2024-12-10', 'YYYY-MM-DD'), TO_DATE('2019-07-22', 'YYYY-MM-DD'), 4);
 INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2025-02-01', 'YYYY-MM-DD'), TO_DATE('2023-05-14', 'YYYY-MM-DD'), 5);
 
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2024-01-15', 'YYYY-MM-DD'), TO_DATE('2022-06-10', 'YYYY-MM-DD'), 1);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2023-12-20', 'YYYY-MM-DD'), TO_DATE('2021-09-05', 'YYYY-MM-DD'), 2);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2024-01-30', 'YYYY-MM-DD'), TO_DATE('2022-11-12', 'YYYY-MM-DD'), 3);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Decommissioned', TO_DATE('2023-12-10', 'YYYY-MM-DD'), TO_DATE('2018-07-22', 'YYYY-MM-DD'), 4);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2023-11-01', 'YYYY-MM-DD'), TO_DATE('2022-05-14', 'YYYY-MM-DD'), 5);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2024-01-15', 'YYYY-MM-DD'), TO_DATE('2022-06-10', 'YYYY-MM-DD'), 1);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Under Maintenance', TO_DATE('2024-02-20', 'YYYY-MM-DD'), TO_DATE('2021-09-05', 'YYYY-MM-DD'), 2);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2024-01-30', 'YYYY-MM-DD'), TO_DATE('2022-11-12', 'YYYY-MM-DD'), 3);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Decommissioned', TO_DATE('2023-12-10', 'YYYY-MM-DD'), TO_DATE('2018-07-22', 'YYYY-MM-DD'), 4);
+INSERT INTO Asset (status, last_service_date, install_date, branch_id) VALUES ('Operational', TO_DATE('2024-02-01', 'YYYY-MM-DD'), TO_DATE('2022-05-14', 'YYYY-MM-DD'), 5);
+
 INSERT INTO Employees (job_title, branch_id) VALUES ('Main Branch Manager', 1);
 INSERT INTO Employees (job_title, branch_id) VALUES ('Main Branch Engineer', 1);
 INSERT INTO Employees (job_title, branch_id) VALUES ('Lower Mainland Engineer', 2);
@@ -265,32 +300,44 @@ INSERT INTO Employees (job_title, branch_id) VALUES ('North Branch Analyst', 5);
 INSERT INTO Employees (job_title, branch_id) VALUES ('Lower Mainland Analyst', 2);
 
 INSERT INTO works_on (asset_id, employee_id) VALUES (1, 1);
-INSERT INTO works_on (asset_id, employee_id) VALUES (2, 2);
-INSERT INTO works_on (asset_id, employee_id) VALUES (4, 5);
-INSERT INTO works_on (asset_id, employee_id) VALUES (3, 6);
+INSERT INTO works_on (asset_id, employee_id) VALUES (2, 3);
+INSERT INTO works_on (asset_id, employee_id) VALUES (4, 7);
+INSERT INTO works_on (asset_id, employee_id) VALUES (3, 5);
 INSERT INTO works_on (asset_id, employee_id) VALUES (5, 8);
 
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (1, 20, 'Grid', 240);
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (2, 30, 'Generator', 220);
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (3, 25, 'Battery', 120);
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (4, 40, 'Solar', 48);
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (5, 15, 'Grid', 240);
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (6, 20, 'Grid', 240);
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (7, 50, 'Generator', 220);
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (8, 18, 'Grid', 48);
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (9, 22, 'Grid', 240);
-INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (10, 28, 'Solar', 48);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (11, 20, 'Grid', 240);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (12, 30, 'Generator', 220);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (13, 25, 'Battery', 120);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (14, 40, 'Solar', 48);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (15, 15, 'Grid', 240);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (16, 20, 'Grid', 240);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (17, 50, 'Generator', 220);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (18, 18, 'Grid', 48);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (19, 22, 'Grid', 240);
+INSERT INTO Power_Source (asset_id, current_rating, power_source_type, voltage) VALUES (20, 28, 'Solar', 48);
 
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (1, 1, 'Top', 1);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (2, 2, 'Middle', 2);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (3, 3, 'Bottom', 3);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (4, 4, 'Middle', 4);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (5, 5, 'Top', 5);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (6, 6, 'Bottom', 6);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (7, 7, 'Middle', 7);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (8, 8, 'Top', 8);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (9, 9, 'Middle', 9);
-INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, power_source_id) VALUES (10, 10, 'Bottom', 10);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (1, 1, 'Top', 5, 11);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (2, 2, 'Middle', 6, 12);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (3, 3, 'Bottom', 10, 13);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (4, 4, 'Middle', 12, 14);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (5, 5, 'Top', 12, 15);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (6, 6, 'Bottom', 10, 16);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (7, 7, 'Middle', 5, 17);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (8, 8, 'Top', 11, 18);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (9, 9, 'Middle', 15, 19);
+INSERT INTO Rack_Asset (asset_id, rack_location, section_on_rack, rack_unit_size, power_source_id) VALUES (10, 10, 'Bottom', 5, 20);
+
+INSERT INTO Dserver (asset_id, server_type, ip_address) VALUES (1, 'cloud', 'i1');
+INSERT INTO Dserver (asset_id, server_type, ip_address) VALUES (2, 'application', 'i2');
+INSERT INTO Dserver (asset_id, server_type, ip_address) VALUES (3, 'DNS', 'i3');
+INSERT INTO Dserver (asset_id, server_type, ip_address) VALUES (4, 'communications', 'i4');
+INSERT INTO Dserver (asset_id, server_type, ip_address) VALUES (5, 'web', 'i5');
+
+INSERT INTO Storage (asset_id, capacity, storage_type) VALUES (6, 1000, 'cloud');
+INSERT INTO Storage (asset_id, capacity, storage_type) VALUES (7, 128, 'disk');
+INSERT INTO Storage (asset_id, capacity, storage_type) VALUES (8, 256, 'object');
+INSERT INTO Storage (asset_id, capacity, storage_type) VALUES (9, 256, 'cpu');
+INSERT INTO Storage (asset_id, capacity, storage_type) VALUES (10, 512, 'network');
 
 INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Replaced power supply', 'power_supply', 1);
 INSERT INTO Maintenance_Record (update_specs, asset_maintained, employee_id) VALUES ('Updated firmware', 'firmware', 2);
