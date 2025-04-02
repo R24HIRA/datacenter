@@ -159,7 +159,7 @@ async function getAssetsByBranch(branchId) {
         return await withOracleDB(async (connection) => {
             try {
                 const result = await connection.execute(
-                    `SELECT asset_id, status, last_service_date, install_date 
+                    `SELECT asset_id, status, last_service_date, install_date, branch_id
                      FROM Asset 
                      WHERE branch_id = :branchId`,
                     [branchId],

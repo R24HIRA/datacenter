@@ -107,6 +107,7 @@ async function viewBranchAssets(branch) {
         const assets = responseData.data;
         
         const tableBody = document.querySelector('#assetsTable tbody');        
+        console.log(assets);
         assets.forEach(asset => {
             const row = tableBody.insertRow();
             
@@ -122,8 +123,11 @@ async function viewBranchAssets(branch) {
             
             const installDateCell = row.insertCell(3);
             installDateCell.textContent = asset.INSTALL_DATE;
+
+            const branchIdCell = row.insertCell(4);
+            branchIdCell.textContent = asset.BRANCH_ID;
             
-            const actionsCell = row.insertCell(4);
+            const actionsCell = row.insertCell(5);
             actionsCell.innerHTML = `
                 <button onclick="viewBranchEmployees(${asset.ASSET_ID})">View Details</button>
             `;
