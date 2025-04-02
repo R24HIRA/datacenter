@@ -68,16 +68,62 @@ router.get('/api/branches/:id/assets', async (req, res) => {
 
 router.post('/api/assets', async (req, res) => {
     try {
-        const { status, last_service_date, install_date, branch_id } = req.body;
-        const result = await appService.addAsset(status, last_service_date, install_date, branch_id);
-        if (result) {
-            res.json({ success: true });
-        } else {
-            res.status(500).json({ success: false });
-        }
+        const {
+            status,
+            last_service_date,
+            install_date,
+            branch_id,
+            asset_type,
+            rack_location,
+            section_on_rack,
+            rack_unit_size,
+            power_source_id,
+            current_rating,
+            power_source_type,
+            voltage,
+            type,
+            server_type,
+            ip_address,
+            capacity,
+            storage_type
+        } = req.body;
+
+        const result = await appService.addAsset(
+            status,
+            last_service_date,
+            install_date,
+            branch_id,
+            asset_type,
+            rack_location,
+            section_on_rack,
+            rack_unit_size,
+            power_source_id,
+            current_rating,
+            power_source_type,
+            voltage,
+            type,
+            server_type,
+            ip_address,
+            capacity,
+            storage_type
+        );
+
+        res.json({ success: result });
     } catch (err) {
         console.error('Error adding asset:', err);
-        res.status(500).json({ success: false, error: 'Failed to add asset' });
+        res.status(500).json({ success: false });
+    }
+});
+
+//Rack Endpoints
+router.post('/api/racks', async (req, res) => {
+    try {
+        const { rack_size } = req.body;
+        const result = await appService.addRack(rack_size);
+        res.json({ success: result });
+    } catch (err) {
+        console.error('Error adding rack:', err);
+        res.status(500).json({ success: false });
     }
 });
 
@@ -95,28 +141,66 @@ router.get('/api/branches/:id/employees', async (req, res) => {
 
 router.post('/api/employees', async (req, res) => {
     try {
-        const { job_title, branch_id } = req.body;
-        const result = await appService.addEmployee(job_title, branch_id);
-        if (result) {
-            res.json({ success: true });
-        } else {
-            res.status(500).json({ success: false });
-        }
+        const { job_title, department } = req.body;
+        const result = await appService.addEmployee(job_title, department);
+        res.json({ success: result });
     } catch (err) {
         console.error('Error adding employee:', err);
-        res.status(500).json({ success: false, error: 'Failed to add employee' });
+        res.status(500).json({ success: false });
     }
 });
 
-// Asset details endpoint
-router.get('/api/assets/:id/details', async (req, res) => {
+// Works on endpoints
+router.post('/api/works-on', async (req, res) => {
     try {
-        const assetId = req.params.id;
-        const details = await appService.getAssetDetails(assetId);
-        res.json({ data: details });
+        const { asset_id, employee_id } = req.body;
+        const result = await appService.addWorksOn(asset_id, employee_id);
+        res.json({ success: result });
     } catch (err) {
-        console.error(`Error fetching details for asset ${req.params.id}:`, err);
-        res.status(500).json({ success: false, error: 'Failed to fetch asset details' });
+        console.error('Error adding works_on:', err);
+        res.status(500).json({ success: false });
+    }
+});
+
+//Maintenance Record endpoints
+router.post('/api/maintenance', async (req, res) => {
+    try {
+        const { update_specs, asset_maintained, employee_id } = req.body;
+        const result = await appService.addMaintenanceRecord(update_specs, asset_maintained, employee_id);
+        res.json({ success: result });
+    } catch (err) {
+        console.error('Error adding maintenance record:', err);
+        res.status(500).json({ success: false });
+    }
+});
+
+//Cabling endpoints
+router.post('/api/cabling', async (req, res) => {
+    try {
+        const {
+            length,
+            cable_type,
+            current_rating,
+            power_source_type,
+            voltage,
+            bandwidth,
+            dcable_type
+        } = req.body;
+
+        const result = await appService.addCabling(
+            length,
+            cable_type,
+            current_rating,
+            power_source_type,
+            voltage,
+            bandwidth,
+            dcable_type
+        );
+
+        res.json({ success: result });
+    } catch (err) {
+        console.error('Error adding cabling:', err);
+        res.status(500).json({ success: false });
     }
 });
 
