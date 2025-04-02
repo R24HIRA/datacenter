@@ -150,7 +150,7 @@ async function viewBranchAssets(branchId, branchName) {
             
             const actionsCell = row.insertCell(4);
             actionsCell.innerHTML = `
-                <button onclick="viewAssetDetails(${asset.ASSET_ID})">View Details</button>
+                <button onclick="viewBranchEmployees(${asset.ASSET_ID})">View Details</button>
             `;
         });
     } catch (error) {
@@ -169,8 +169,8 @@ async function viewBranchEmployees(branchId, branchName) {
     try {
         const responseData = await response.json();
         const employees = responseData.data || [
-            { employee_id: 1, job_title: 'Manager', department: 'Operations' },
-            { employee_id: 7, job_title: 'Engineer', department: 'Engineering' }
+            { employee_id: 1, job_title: 'Manager', department: 'Operations', actions: {}},
+            { employee_id: 7, job_title: 'Engineer', department: 'Engineering', actions: {}}
         ];
         
         const tableBody = document.querySelector('#employeesTable tbody');
@@ -188,6 +188,12 @@ async function viewBranchEmployees(branchId, branchName) {
             
             const departmentCell = row.insertCell(2);
             departmentCell.textContent = employee.DEPARTMENT || 'N/A';
+
+            const actionsCell = row.insertCell(3);
+            actionsCell.innerHTML = `
+                <button onclick="deleteEmployee(${employee.EMPLOYEE_ID})">Delete employee</button>
+            `;
+
         });
         
         // Populate employee dropdowns
@@ -494,6 +500,34 @@ async function addEmployee(event) {
     }
 }
 
+async function deleteEmployee(employee_id) {
+    const response = await fetch('/api/deleteEmployee', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            employee_id: employee_id,
+        })
+    });
+
+    const responseData = await response.json();
+    const messageElement = document.getElementById('addEmployeeResultMsg');
+
+    if (responseData.success) {
+        messageElement.textContent = "Employee deleted successfully!";
+        messageElement.style.color = 'green';
+
+        const branchIdValue = document.getElementById('employeeBranch').value;
+        const branchName = selectedBranchText.replace('Branch: ', '');
+        viewBranchEmployees(branchIdValue, branchName);
+    } else {
+        messageElement.textContent = "Error adding employee!";
+        messageElement.style.color = 'red';
+    }
+}
+
+
 // Add a new maintenance record to the database
 async function addMaintenanceRecord(event) {
     event.preventDefault();
@@ -570,6 +604,8 @@ async function addDateUpdate(event) {
         messageElement.style.color = 'red';
     }
 }
+
+
 
 // ---------------------------------------------------------------
 // Initializes the webpage functionalities.

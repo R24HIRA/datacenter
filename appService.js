@@ -280,6 +280,47 @@ async function getAssetDetails(assetId) {
     }
 }
 
+// Update asset
+async function updateAsset(assetId, status, lastServiceDate, installDate, branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                // Check if the asset exists
+                const checkAsset = await connection.execute(
+                    'SELECT 1 FROM Asset WHERE asset_id = :assetId',
+                    [assetId]
+                );
+                
+                if (checkAsset.rows.length === 0) {
+                    console.log('Asset not found');
+                    return false;  // Asset does not exist
+                }
+                
+                
+                // Update the asset
+                const result = await connection.execute(
+                    `UPDATE Asset 
+                     SET status = :status, 
+                         last_service_date = :lastServiceDate, 
+                         install_date = :installDate, 
+                         branch_id = :branchId 
+                     WHERE asset_id = :assetId`,
+                    [status, lastServiceDate, installDate, branchId, assetId],
+                    { autoCommit: true }
+                );
+                
+                return result.rowsAffected && result.rowsAffected > 0;
+            } catch (e) {
+                console.log('Error updating asset:', e.message);
+                return false;
+            }
+        });
+    } catch (err) {
+        console.error('Error updating asset:', err);
+        return false;
+    }
+}
+
 // ------------ Employee functions ------------
 
 // Get employees by branch
@@ -308,6 +349,42 @@ async function getEmployeesByBranch(branchId) {
     } catch (err) {
         console.error('Error fetching employees:', err);
         return [];
+    }
+}
+
+// Get employees by location
+async function getEmployeesByLocation(location) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                // Query to fetch employees working in a branch at a specific location
+                const result = await connection.execute(
+                    `SELECT employees.employee_id, employees.name, branch.branch_name, branch.location
+                     FROM employees
+                     JOIN branch ON employees.branch_id = branch.branch_id
+                     WHERE branch.location = :location`,
+                    [location]
+                );
+                
+                // Check if we have results
+                if (result.rows && result.rows.length > 0) {
+                    return result.rows.map(row => ({
+                        employee_id: row[0],
+                        name: row[1],
+                        branch_name: row[2],
+                        location: row[3]
+                    }));
+                } else {
+                    return [];
+                }
+            } catch (e) {
+                console.log('Error fetching employees by location:', e.message);
+                return false;
+            }
+        });
+    } catch (err) {
+        console.error('Error getting employees by location:', err);
+        return false;
     }
 }
 
@@ -366,6 +443,94 @@ async function addEmployee(jobTitle, branchId) {
     }
 }
 
+async function deleteEmployee(employeeId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                // First, check if the employee exists
+                const checkEmployeeExists = await connection.execute(
+                    'SELECT 1 FROM Employees WHERE employee_id = :employeeId',
+                    [employeeId]
+                );
+
+                if (checkEmployeeExists.rows.length === 0) {
+                    console.log('Employee not found');
+                    return false; // Employee does not exist
+                }
+
+                // Delete the employee
+                const result = await connection.execute(
+                    `DELETE FROM Employees WHERE employee_id = :employeeId`,
+                    [employeeId],
+                    { autoCommit: true }
+                );
+
+                return result.rowsAffected && result.rowsAffected > 0;
+            } catch (e) {
+                console.log('Error deleting employee:', e.message);
+                return false;
+            }
+        });
+    } catch (err) {
+        console.error('Error deleting employee:', err);
+        return false;
+    }
+}
+
+// Search functionality
+// Condtion ex: const conditions = [{ attribute: 'status', operator: '=', value: 'Operational', logic: 'AND'}]
+
+async function searchAssets(conditions) {
+    try {
+        return await withOracleDB(async (connection) => {
+            // Construct the base SQL query (Selects everything)
+            let query = 'SELECT * FROM Asset WHERE 1=1';
+
+            // Array to store condition values
+            let values = [];
+            
+            // Dynamically build the WHERE conditions
+            if (conditions) {
+                conditions.forEach((condition) => {
+                    const { attribute, operator, value, logic } = condition;
+
+                    // Handle different logic (AND/OR)
+
+                    query += `${logic} ${attribute} ${operator} ${value}`;
+
+                    values.push(value);
+                });
+            }
+
+            // Execute the query with dynamically added conditions
+            const result = await connection.execute(query, values, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+            return result.rows;
+        });
+    } catch (error) {
+        console.error('Error searching assets:', error);
+        throw error;
+    }
+}
+
+// Projection
+async function projection(relationName, selectedColumns) {
+    try {
+        return await withDatabaseConnection(async (connection) => {
+            // Build the SQL query dynamically with the selected columns
+            const columns = selectedColumns.join(', '); // Concatenate columns
+            const query = `SELECT ${columns} FROM ${relationName}`;
+
+            // Execute the query and return the results
+            const result = await connection.execute(query);
+            return result.rows; // Assuming the result has a `rows` property with the data
+        });
+    } catch (error) {
+        console.error("Error executing projection:", error);
+        throw error;
+    }
+}
+
+
 // Keep the original datacenter functions for backward compatibility
 async function getAllDataCenters() {
     return await getAllBranches();
@@ -388,6 +553,7 @@ module.exports = {
     getAssetDetails,
     getEmployeesByBranch,
     addEmployee,
+    deleteEmployee,
     // Keep backward compatibility
     getAllDataCenters,
     getEquipmentByDataCenter,
