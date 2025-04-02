@@ -183,6 +183,8 @@
                 <th>Job Title</th>
                                 <th>Branch ID</th>
                                 <th>Actions</th>
+                <th>Department</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -1866,5 +1868,205 @@
             });
         }
     </script>
+    <div id="addPowerSourceResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to associate an asset with a rack -->
+    <h2>Add Rack Asset</h2>
+    <form id="addRackAssetForm">
+        Asset: 
+        <select id="rackAssetId" required>
+            <option value="">Select Asset</option>
+            <!-- Asset options will be populated dynamically -->
+        </select> <br><br>
+        
+        Rack Location: 
+        <select id="rackLocation" required>
+            <option value="">Select Rack</option>
+            <!-- Rack options will be populated dynamically -->
+        </select> <br><br>
+        
+        Section on Rack: 
+        <select id="sectionOnRack" required>
+            <option value="">Select Section</option>
+            <option value="Top">Top</option>
+            <option value="Middle">Middle</option>
+            <option value="Bottom">Bottom</option>
+        </select> <br><br>
+        
+        Power Source: 
+        <select id="powerSourceId" required>
+            <option value="">Select Power Source</option>
+            <!-- Power source options will be populated dynamically -->
+        </select> <br><br>
+
+        <button type="submit">Add Rack Asset</button> <br>
+    </form>
+    <div id="addRackAssetResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a new employee -->
+    <h2>Add New Employee</h2>
+    <form id="addEmployeeForm">
+        Job Title: 
+        <select id="jobTitle" required>
+            <option value="">Select Job Title</option>
+            <option value="Manager">Manager</option>
+            <option value="Engineer">Engineer</option>
+            <option value="Technician">Technician</option>
+            <option value="Recruiter">Recruiter</option>
+            <option value="Analyst">Analyst</option>
+            <option value="Supervisor">Supervisor</option>
+        </select> <br><br>
+        
+        Branch: 
+        <select id="employeeBranch" required>
+            <option value="">Select Branch</option>
+            <!-- Branch options will be populated dynamically -->
+        </select> <br><br>
+
+        <button type="submit">Add Employee</button> <br>
+    </form>
+    <div id="addEmployeeResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a maintenance record -->
+    <h2>Add Maintenance Record</h2>
+    <form id="addMaintenanceForm">
+        Update Specs: <input type="text" id="updateSpecs" placeholder="Enter Update Specifications" required> <br><br>
+        
+        Asset Maintained: <input type="text" id="assetMaintained" placeholder="Enter Asset Maintained" required> <br><br>
+        
+        Employee: 
+        <select id="maintenanceEmployee" required>
+            <option value="">Select Employee</option>
+            <!-- Employee options will be populated dynamically -->
+        </select> <br><br>
+
+        <button type="submit">Add Maintenance Record</button> <br>
+    </form>
+    <div id="addMaintenanceResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a date update record -->
+    <h2>Add Date Update Record</h2>
+    <form id="addDateUpdateForm">
+        Update Specs: <input type="text" id="dateUpdateSpecs" placeholder="Enter Update Specifications" required> <br><br>
+        
+        Asset Maintained: <input type="text" id="dateUpdateAsset" placeholder="Enter Asset Maintained" required> <br><br>
+        
+        Update Date: <input type="date" id="updateDate" required> <br><br>
+
+        <button type="submit">Add Date Update Record</button> <br>
+    </form>
+    <div id="addDateUpdateResultMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Form to add a new user -->
+    <h2>Add New User</h2>
+    <form id="addUserForm">
+        Username: <input type="text" id="username" placeholder="Enter Username" required> <br><br>
+        
+        Password: <input type="password" id="password" placeholder="Enter Password" required> <br><br>
+        
+        Access Level: 
+        <select id="accessLevel" required>
+            <option value="">Select Access Level</option>
+            <option value="1">Level 1 (Admin)</option>
+            <option value="2">Level 2 (Engineer)</option>
+            <option value="3">Level 3 (Regular)</option>
+        </select> <br><br>
+
+        <button type="submit">Add User</button> <br>
+    </form>
+    <div id="addUserResultMsg"></div>
+
+    <h1>Asset Search</h1>
+    
+    <!-- Search Form -->
+    <form id="searchForm">
+        <label for="status">Status:</label>
+        <input type="text" id="status" name="status"><br><br>
+
+        <label for="install_date">Install Date (YYYY-MM-DD):</label>
+        <input type="date" id="install_date" name="install_date"><br><br>
+
+        <label for="logic">Logic (AND/OR):</label>
+        <input type="text" id="logic" name="logic" placeholder="AND/OR"><br><br>
+
+        <button type="submit">Search Assets</button>
+    </form>
+
+    <h2>Search Results</h2>
+    <div id="results"></div>
+
+    <script>
+        // Function to handle form submission
+        document.getElementById("searchForm").addEventListener("submit", async function (event) {
+            event.preventDefault(); // Prevent default form submission
+
+            // Get the values from the form inputs
+            const status = document.getElementById("status").value;
+            const installDate = document.getElementById("install_date").value;
+            const logic = document.getElementById("logic").value || 'AND'; // Default to 'AND' if empty
+
+            // Prepare the conditions for the search
+            const conditions = [];
+
+            if (status) {
+                conditions.push({
+                    attribute: 'status',
+                    operator: '=',
+                    value: status,
+                    logic: ''
+                });
+            }
+
+            if (installDate) {
+                conditions.push({
+                    attribute: 'install_date',
+                    operator: '>',
+                    value: installDate,
+                    logic: logic
+                });
+            }
+
+            try {
+                // Call the searchAssets function with the prepared conditions
+                const results = await searchAssets(conditions);
+
+                // Display the results
+                const resultsContainer = document.getElementById('results');
+                resultsContainer.innerHTML = `<pre>${JSON.stringify(results, null, 2)}</pre>`;
+            } catch (error) {
+                console.error('Error fetching assets:', error);
+            }
+        });
+
+        // The searchAssets function (simulated for this example)
+        async function searchAssets(conditions) {
+            // Simulating an async call that would query a database
+            // Here you would make the actual database call (withOracleDB, for example)
+            return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    const fakeResults = [
+                        { id: 1, status: 'Operational', install_date: '2023-05-20' },
+                        { id: 2, status: 'Operational', install_date: '2023-06-15' }
+                    ];
+                    resolve(fakeResults);
+                }, 1000);
+            });
+        }
+    </script>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- External JavaScript file that handles all front-end logic and API calls -->
+    <script src="js/scripts.js"></script>
 </body>
 </html> 

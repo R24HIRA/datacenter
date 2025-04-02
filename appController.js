@@ -150,8 +150,30 @@ router.post('/api/employees', async (req, res) => {
     }
 });
 
+<<<<<<< HEAD
 // Works on endpoints
 router.post('/api/works-on', async (req, res) => {
+=======
+router.post('/api/deleteEmployee', async (req, res) => {
+    console.log("endpoint reached");
+
+    try {
+        const { employee_id } = req.body;
+        const result = await appService.deleteEmployee(employee_id);
+        if (result) {
+            res.json({ success: true });
+        } else {
+            res.status(500).json({ success: false });
+        }
+    } catch (err) {
+            console.error('Error deleting employee:', err);
+            res.status(500).json({ success: false, error: 'Failed to delete employee' });
+    }
+});
+
+// Asset details endpoint
+router.get('/api/assets/:id/details', async (req, res) => {
+>>>>>>> cede-test
     try {
         const { asset_id, employee_id } = req.body;
         const result = await appService.addWorksOn(asset_id, employee_id);
