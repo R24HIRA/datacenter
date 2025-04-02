@@ -1458,26 +1458,36 @@
         }
         
         // Function to fetch and display branches
-        function fetchAndDisplayBranches() {
-            // In a real application, this would be an API call to fetch branches
-            const branches = [];
-            
-            const tableBody = document.querySelector('#branchesTable tbody');
-            tableBody.innerHTML = '';
-            
-            branches.forEach(branch => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${branch.branch_id}</td>
-                    <td>${branch.name}</td>
-                    <td>${branch.location}</td>
-                    <td>
-                        <button onclick="editBranch(${branch.branch_id})">Update</button>
-                        <button onclick="deleteBranch(${branch.branch_id})">Delete</button>
-                    </td>
-                `;
-                tableBody.appendChild(row);
+        async function fetchAndDisplayBranches() {
+            const response = await fetch('/api/branches', {
+                method: 'GET'
             });
+
+            try {
+                const responseData = await response.json();
+                const branches = responseData.data;
+
+                const tableBody = document.querySelector('#branchesTable tbody');
+                tableBody.innerHTML = '';
+                branches.forEach(branch => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${branch.BRANCH_ID}</td>
+                        <td>${branch.NAME}</td>
+                        <td>${branch.LOCATION}</td>
+                        <td>
+                            <button onclick="editBranch(${branch.BRANCH_ID})">Update</button>
+                            <button onclick="deleteBranch(${branch.BRANCH_ID})">Delete</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+
+                // Populate dropdowns
+                populateBranchDropdowns(branches);
+            } catch (error) {
+                console.error('Error fetching branches:', error);
+            }            
         }
         
         // Function to fetch and display users
