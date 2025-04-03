@@ -89,52 +89,6 @@
             </div>
         </div>
 
-    <!-- Branch selection dropdown -->
-    <div class="section">
-        <h2 class="section-title">Compare Branches</h2>
-        <div class="branch-selector">
-            <div class="form-group">
-                <label for="branchSelector1">First Branch:</label>
-                <select id="branchSelector1" class="single-select">
-                    <option value="">-- Select Branch ID --</option>
-                    <!-- Branch options will be populated dynamically -->
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="branchSelector2">Second Branch:</label>
-                <select id="branchSelector2" class="single-select">
-                    <option value="">-- Select Branch ID --</option>
-                    <!-- Branch options will be populated dynamically -->
-                </select>
-            </div>
-            <div class="form-actions">
-                <button onclick="viewComparedBranches()">Compare Branches</button>
-            </div>
-        </div>
-    </div>
-
-        <!-- Selected Branch Details Container -->
-        <div id="branchDetails" class="branch-details-container">
-            <!-- Selected Branches -->
-            <div id="selectedBranch" class="selected-item">No branch selected</div>
-            
-            <!-- Branch Comparison Header -->
-            <div id="branchComparisonHeader" class="branch-comparison-header" style="display: none;">
-                <div id="branch1NameHeader">Main Branch (ID: 1)</div>
-                <div id="branch2NameHeader">East Branch (ID: 3)</div>
-            </div>
-            
-            <!-- Branch Comparison Legend -->
-            <div id="branchComparisonLegend" class="comparison-legend" style="display: none;">
-                <div class="legend-item">
-                    <div class="color-box branch1-color"></div>
-                    <span id="branch1Name">First Branch</span>
-                </div>
-                <div class="legend-item">
-                    <div class="color-box branch2-color"></div>
-                    <span id="branch2Name">Second Branch</span>
-                </div>
-            </div>
 
     <!-- Assets table - displays assets for selected branch -->
             <div class="section" id="assetsSection">
@@ -182,8 +136,7 @@
             <tr>
                 <th>Employee ID</th>
                 <th>Job Title</th>
-                                <th>Branch ID</th>
-                                <th>Actions</th>
+                <th>Branch ID</th>
                 <th>Department</th>
                 <th>Actions</th>
             </tr>
@@ -613,7 +566,7 @@
                         <label for="maintenanceEmployee">Employee:</label>
                         <select id="maintenanceEmployee" required>
                             <option value="">Select Employee</option>
-                            <!-- Employee options will be populated dynamically -->
+                            <!-- Employee options will be populated dynamically --> 
                         </select>
                     </div>
                     <div class="form-actions">
@@ -636,34 +589,6 @@
                     </div>
                 </form>
                 <div id="addRackResultMsg" class="result-message"></div>
-            </div>
-
-            <!-- Form to add a new user -->
-            <div class="section form-section">
-                <h2 class="section-title">Add New User</h2>
-                <form id="addUserForm" class="data-form">
-                    <div class="form-group">
-                        <label for="username">Username:</label>
-                        <input type="text" id="username" placeholder="Enter Username" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="password">Password:</label>
-                        <input type="password" id="password" placeholder="Enter Password" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="accessLevel">Access Level:</label>
-                        <select id="accessLevel" required>
-                            <option value="">Select Access Level</option>
-                            <option value="1">Level 1</option>
-                            <option value="2">Level 2</option>
-                            <option value="3">Level 3</option>
-                        </select>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit">Add User</button>
-                    </div>
-                </form>
-                <div id="addUserResultMsg" class="result-message"></div>
             </div>
 
             <!-- Form to add new cabling -->
@@ -742,7 +667,6 @@
             </div>
         </div>
     </div>
-
   
     <div id="addPowerSourceResultMsg"></div>
 

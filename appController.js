@@ -54,7 +54,23 @@ router.post('/api/branches', async (req, res) => {
     }
 });
 
-// Assets endpoints
+router.post('/api/filter-branches', async (req, res) => {
+    try {
+        const conditions = req.body.conditions;
+        const result = await appService.searchBranches(conditions);
+        console.log(result);
+        if (result) {
+            res.json({ branches: result });
+        } else {
+            res.status(500).json({ success: false });
+        }
+    } catch (err) {
+        console.error('Error adding branch:', err);
+        res.status(500).json({ success: false, error: 'Failed to add branch' });
+    }
+});
+
+// Get endpoints
 router.get('/api/branches/:id/assets', async (req, res) => {
     try {
         const branchId = req.params.id;
@@ -65,6 +81,108 @@ router.get('/api/branches/:id/assets', async (req, res) => {
         res.status(500).json({ success: false, error: 'Failed to fetch assets' });
     }
 });
+
+router.get('/api/branches/:id/maintenance', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const maintenanceRecords = await appService.getMaintenanceByBranch(branchId);
+        res.json({ data: maintenanceRecords });
+    } catch (err) {
+        console.error(`Error fetching maintenance records for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch maintenance records' });
+    }
+});
+
+router.get('/api/branches/:id/rack-assets', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const rackAssets = await appService.getRackAssetsByBranch(branchId);
+        res.json({ data: rackAssets });
+    } catch (err) {
+        console.error(`Error fetching rack assets for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch rack assets' });
+    }
+});
+
+router.get('/api/branches/:id/power-sources', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const powerSources = await appService.getPowerSourcesByBranch(branchId);
+        res.json({ data: powerSources });
+    } catch (err) {
+        console.error(`Error fetching power sources for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch power sources' });
+    }
+});
+
+router.get('/api/branches/:id/cabling', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const cabling = await appService.getCablingByBranch(branchId);
+        res.json({ data: cabling });
+    } catch (err) {
+        console.error(`Error fetching cabling for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch cabling' });
+    }
+});
+
+router.get('/api/branches/:id/power-cabling', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const powerCabling = await appService.getPowerCablingByBranch(branchId);
+        res.json({ data: powerCabling });
+    } catch (err) {
+        console.error(`Error fetching power cabling for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch power cabling' });
+    }
+});
+
+router.get('/api/branches/:id/data-cabling', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const dataCabling = await appService.getDataCablingByBranch(branchId);
+        res.json({ data: dataCabling });
+    } catch (err) {
+        console.error(`Error fetching data cabling for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch data cabling' });
+    }
+});
+
+router.get('/api/branches/:id/servers', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const servers = await appService.getServersByBranch(branchId);
+        res.json({ data: servers });
+    } catch (err) {
+        console.error(`Error fetching servers for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch servers' });
+    }
+});
+
+router.get('/api/branches/:id/storage', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const storage = await appService.getStorageByBranch(branchId);
+        res.json({ data: storage });
+    } catch (err) {
+        console.error(`Error fetching storage for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch storage' });
+    }
+});
+
+router.get('/api/branches/:id/racks', async (req, res) => {
+    try {
+        const branchId = req.params.id;
+        const racks = await appService.getRacksByBranch(branchId);
+        res.json({ data: racks });
+    } catch (err) {
+        console.error(`Error fetching racks for branch ${req.params.id}:`, err);
+        res.status(500).json({ success: false, error: 'Failed to fetch racks' });
+    }
+});
+
+
+
 
 router.post('/api/assets', async (req, res) => {
     try {

@@ -159,7 +159,7 @@ async function getAssetsByBranch(branchId) {
         return await withOracleDB(async (connection) => {
             try {
                 const result = await connection.execute(
-                    `SELECT asset_id, status, last_service_date, install_date 
+                    `SELECT asset_id, status, last_service_date, install_date, branch_id
                      FROM Asset 
                      WHERE branch_id = :branchId`,
                     [branchId],
@@ -177,6 +177,229 @@ async function getAssetsByBranch(branchId) {
         });
     } catch (err) {
         console.error('Error fetching assets:', err);
+        return [];
+    }
+}
+
+async function getMaintenanceByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT m.record_id, m.update_specs, m.asset_maintained, m.employee_id
+                     FROM Maintenance_Record m
+                     JOIN Asset a ON m.asset_maintained = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Maintenance Record table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching maintenance records:', err);
+        return [];
+    }
+}
+
+async function getRackAssetsByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT ra.asset_id, ra.rack_location, ra.section_on_rack, ra.rack_unit_size, ra.power_source_id
+                     FROM Rack_Asset ra
+                     JOIN Asset a ON ra.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Rack Asset table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching rack assets:', err);
+        return [];
+    }
+}
+
+async function getPowerSourcesByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT ps.asset_id, ps.current_rating, ps.power_source_type, ps.voltage
+                     FROM Power_Source ps
+                     JOIN Asset a ON ps.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Power Source table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching power sources:', err);
+        return [];
+    }
+}
+
+async function getCablingByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT c.cable_id, c.length, c.cable_type
+                     FROM Cabling c
+                     JOIN Asset a ON c.cable_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                console.log(result);
+                return result.rows;
+            } catch (e) {
+                console.log('Cabling table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching cabling:', err);
+        return [];
+    }
+}
+
+async function getPowerCablingByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT pc.cable_id, pc.current_rating, pc.p_cable_type, c.length
+                     FROM Power_Cables pc
+                     JOIN Cabling c ON pc.cable_id = c.cable_id
+                     JOIN Asset a ON c.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Power Cabling table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching power cabling:', err);
+        return [];
+    }
+}
+
+async function getDataCablingByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT dc.cable_id, dc.bandwidth, dc.d_cable_type, c.length
+                     FROM Data_Cables dc
+                     JOIN Cabling c ON dc.cable_id = c.cable_id
+                     JOIN Asset a ON c.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Data Cabling table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching data cabling:', err);
+        return [];
+    }
+}
+
+async function getServersByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT d.asset_id, d.server_type, d.ip_address, ra.rack_location
+                     FROM Dserver d
+                     JOIN Rack_Asset ra ON d.asset_id = ra.asset_id
+                     JOIN Asset a ON ra.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Server table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching servers:', err);
+        return [];
+    }
+}
+
+async function getStorageByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT s.asset_id, s.capacity, s.storage_type, ra.rack_location
+                     FROM Storage s
+                     JOIN Rack_Asset ra ON s.asset_id = ra.asset_id
+                     JOIN Asset a ON ra.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Storage table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching storage:', err);
+        return [];
+    }
+}
+
+async function getRacksByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT r.rack_location, r.rack_size
+                     FROM Rack r
+                     JOIN Rack_Asset ra ON r.rack_location = ra.rack_location
+                     JOIN Asset a ON ra.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                console.log(result);
+                return result.rows;
+            } catch (e) {
+                console.log('Rack table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching racks:', err);
         return [];
     }
 }
@@ -636,36 +859,45 @@ async function deleteEmployee(employeeId) {
 // Search functionality
 // Condtion ex: const conditions = [{ attribute: 'status', operator: '=', value: 'Operational', logic: 'AND'}]
 
-async function searchAssets(conditions) {
+async function searchBranches(conditions) {
     try {
         return await withOracleDB(async (connection) => {
             // Construct the base SQL query (Selects everything)
-            let query = 'SELECT * FROM Asset WHERE 1=1';
-
+            let query = 'SELECT * FROM Branch WHERE 1=1';
+    
             // Array to store condition values
             let values = [];
-            
+    
             // Dynamically build the WHERE conditions
             if (conditions) {
-                conditions.forEach((condition) => {
-                    const { attribute, operator, value, logic } = condition;
-
-                    // Handle different logic (AND/OR)
-
-                    query += `${logic} ${attribute} ${operator} ${value}`;
-
+                conditions.forEach((condition, index) => {
+                    const { attribute, operator, value, logicalOperator } = condition;
+    
+                    // Generate a unique bind variable name for each condition to prevent SQL injection
+                    const bindVariableName = `:value${index}`;
+    
+                    // Append condition to the query with a bind variable
+                    query += ` ${logicalOperator} ${attribute} ${operator} ${bindVariableName}`;
+    
+                    // Add the value to the values array to be passed into the execute method
                     values.push(value);
                 });
             }
-
-            // Execute the query with dynamically added conditions
+    
+            // Execute the query with dynamically added conditions and bind variables
+            console.log(query); // For debugging, you can log the query to see the final query string
+            console.log(values); // For debugging, log the values to ensure the bind variables are correctly mapped
+    
             const result = await connection.execute(query, values, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    
+            console.log(result); // For debugging, you can log the result to check the outcome
             return result.rows;
         });
     } catch (error) {
-        console.error('Error searching assets:', error);
+        console.error('Error searching branches:', error);
         throw error;
     }
+    
 }
 
 // Projection
@@ -988,4 +1220,14 @@ module.exports = {
     getEmployeesByLocation,
     updateAsset,
     searchAssets
+    searchBranches,
+    getMaintenanceByBranch,
+    getRackAssetsByBranch,
+    getPowerSourcesByBranch,
+    getCablingByBranch,
+    getPowerCablingByBranch,
+    getDataCablingByBranch,
+    getServersByBranch,
+    getStorageByBranch,
+    getRacksByBranch,
 }; 
