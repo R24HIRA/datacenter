@@ -965,17 +965,6 @@ async function allRackAssetEmployees() {
     });
 }
 
-router.post('/api/works-on', async (req, res) => {
-    try {
-        const { asset_id, employee_id } = req.body;
-        const result = await appService.addWorksOn(asset_id, employee_id);
-        res.json({ success: result });
-    } catch (err) {
-        console.error('Error adding works_on:', err);
-        res.status(500).json({ success: false });
-    }
-});
-
 
 module.exports = {
     testOracleConnection,
