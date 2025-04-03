@@ -107,7 +107,6 @@ async function viewBranchAssets(branch) {
         const assets = responseData.data;
         
         const tableBody = document.querySelector('#assetsTable tbody');        
-        console.log(assets);
         assets.forEach(asset => {
             const row = tableBody.insertRow();
             
@@ -138,23 +137,17 @@ async function viewBranchAssets(branch) {
 }
 
 // Function to view employees for a specific branch
-async function viewBranchEmployees(branchId, branchName) {
-    document.getElementById('selectedBranch').textContent = `Branch: ${branchName}`;
-    
+async function viewBranchEmployees(branch) {    
+    const branchId = branch.BRANCH_ID;
     const response = await fetch(`/api/branches/${branchId}/employees`, {
         method: 'GET'
     });
     
     try {
         const responseData = await response.json();
-        const employees = responseData.data || [
-            { employee_id: 1, job_title: 'Manager', department: 'Operations', actions: {}},
-            { employee_id: 7, job_title: 'Engineer', department: 'Engineering', actions: {}}
-        ];
-        
-        const tableBody = document.querySelector('#employeesTable tbody');
-        tableBody.innerHTML = '';
-        
+        const employees = responseData.data;
+
+        const tableBody = document.querySelector('#employeesTable tbody');        
         employees.forEach(employee => {
             const row = tableBody.insertRow();
             
@@ -165,18 +158,17 @@ async function viewBranchEmployees(branchId, branchName) {
             const jobTitleCell = row.insertCell(1);
             jobTitleCell.textContent = employee.JOB_TITLE;
             
-            const departmentCell = row.insertCell(2);
-            departmentCell.textContent = employee.DEPARTMENT || 'N/A';
+            const branchIdCell = row.insertCell(2);
+            branchIdCell.textContent = branch.BRANCH_ID;
+            
+            const departmentCell = row.insertCell(3);
+            departmentCell.textContent = employee.DEPARTMENT;
 
-            const actionsCell = row.insertCell(3);
+            const actionsCell = row.insertCell(4);
             actionsCell.innerHTML = `
-                <button onclick="deleteEmployee(${employee.EMPLOYEE_ID})">Delete employee</button>
+                <button onclick="deleteEmployee(${employee.EMPLOYEE_ID})">Delete Employee</button>
             `;
-
         });
-        
-        // Populate employee dropdowns
-        populateEmployeeDropdowns(employees);
     } catch (error) {
         console.error('Error fetching employees:', error);
     }
@@ -471,7 +463,7 @@ async function addEmployee(event) {
         const selectedBranchText = document.getElementById('selectedBranch').textContent;
         if (selectedBranchText !== 'No branch selected') {
             const branchName = selectedBranchText.replace('Branch: ', '');
-            viewBranchEmployees(branchIdValue, branchName);
+            viewBranchEmployees(branch);
         }
     } else {
         messageElement.textContent = "Error adding employee!";
@@ -499,7 +491,7 @@ async function deleteEmployee(employee_id) {
 
         const branchIdValue = document.getElementById('employeeBranch').value;
         const branchName = selectedBranchText.replace('Branch: ', '');
-        viewBranchEmployees(branchIdValue, branchName);
+        viewBranchEmployees(branch);
     } else {
         messageElement.textContent = "Error adding employee!";
         messageElement.style.color = 'red';
@@ -818,281 +810,361 @@ function deleteUser(userId) {
     alert(`Delete user with ID ${userId}`);
 }
 
-function viewBranchEmployees(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const employees = [];
-    
-    const tableBody = document.querySelector('#employeesTable tbody');
-    
-    employees.forEach(employee => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td>${employee.employee_id}</td>
-            <td>${employee.job_title}</td>
-            <td>${employee.branch_id}</td>
-            <td>
-                <button onclick="editEmployee(${employee.employee_id})">Update</button>
-                <button onclick="deleteEmployee(${employee.employee_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
+async function viewBranchMaintenance(branch) {
+    const branchId = branch.BRANCH_ID;
+    const response = await fetch(`/api/branches/${branchId}/maintenance`, {
+        method: 'GET'
     });
+    
+    try {
+        const responseData = await response.json();
+        const maintenanceRecords = responseData.data;
+        
+        const tableBody = document.querySelector('#maintenanceTable tbody');        
+        maintenanceRecords.forEach(record => {
+            const row = tableBody.insertRow();
+            
+            const recordIdCell = row.insertCell(0);
+            recordIdCell.textContent = record.RECORD_ID;
+            
+            const updateSpecsCell = row.insertCell(1);
+            updateSpecsCell.textContent = record.UPDATE_SPECS;
+            
+            const assetMaintainedCell = row.insertCell(2);
+            assetMaintainedCell.textContent = record.ASSET_MAINTAINED;
+            
+            const employeeIdCell = row.insertCell(3);
+            employeeIdCell.textContent = record.EMPLOYEE_ID;
+            
+            const actionsCell = row.insertCell(4);
+            actionsCell.innerHTML = `
+                <button onclick="viewMaintenanceDetails(${record.RECORD_ID})">View Details</button>
+            `;
+        });
+    } catch (error) {
+        console.error('Error fetching maintenance records:', error);
+    }
 }
 
-function viewBranchMaintenance(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const maintenance = [];
+async function viewBranchRackAssets(branch) {
+    const branchId = branch.BRANCH_ID;
     
-    const tableBody = document.querySelector('#maintenanceTable tbody');
-    
-    maintenance.forEach(record => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td>${record.record_id}</td>
-            <td>${record.update_specs}</td>
-            <td>${record.asset_id}</td>
-            <td>${record.employee_id}</td>
-            <td>
-                <button onclick="editMaintenance(${record.record_id})">Update</button>
-                <button onclick="deleteMaintenance(${record.record_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
+    const response = await fetch(`/api/branches/${branchId}/rack-assets`, {
+        method: 'GET'
     });
+    
+    try {
+        const responseData = await response.json();
+        const rackAssets = responseData.data;
+        
+        const tableBody = document.querySelector('#rackAssetTable tbody');        
+        rackAssets.forEach(asset => {
+            const row = tableBody.insertRow();
+            
+            const assetIdCell = row.insertCell(0);
+            assetIdCell.textContent = asset.ASSET_ID;
+            
+            const rackLocationCell = row.insertCell(1);
+            rackLocationCell.textContent = asset.RACK_LOCATION;
+            
+            const sectionCell = row.insertCell(2);
+            sectionCell.textContent = asset.SECTION_ON_RACK;
+            
+            const powerSourceCell = row.insertCell(3);
+            powerSourceCell.textContent = asset.POWER_SOURCE_ID;
+            
+            const actionsCell = row.insertCell(4);
+            actionsCell.innerHTML = `
+                <button onclick="viewRackAssetDetails(${asset.ASSET_ID})">View Details</button>
+            `;
+        });
+    } catch (error) {
+        console.error('Error fetching rack assets:', error);
+    }
 }
 
-function viewBranchRackAssets(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const rackAssets = [];
-    
-    const tableBody = document.querySelector('#rackAssetTable tbody');
-    
-    rackAssets.forEach(asset => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td>${asset.asset_id}</td>
-            <td>${asset.rack_location}</td>
-            <td>${asset.section}</td>
-            <td>${asset.power_source_id}</td>
-            <td>
-                <button onclick="editRackAsset(${asset.asset_id})">Update</button>
-                <button onclick="deleteRackAsset(${asset.asset_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
-    });
-}
 
 // Function to view power sources for a specific branch
-function viewBranchPowerSources(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const powerSources = [];
+async function viewBranchPowerSources(branch) {
+    const branchId = branch.BRANCH_ID;
     
-    const tableBody = document.querySelector('#powerSourcesTable tbody');
-    
-    powerSources.forEach(source => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td>${source.asset_id}</td>
-            <td>${source.current_rating}A</td>
-            <td>${source.power_source_type}</td>
-            <td>${source.voltage}V</td>
-            <td>
-                <button onclick="editPowerSource(${source.asset_id})">Update</button>
-                <button onclick="deletePowerSource(${source.asset_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
+    const response = await fetch(`/api/branches/${branchId}/power-sources`, {
+        method: 'GET'
     });
+    
+    try {
+        const responseData = await response.json();
+        const powerSources = responseData.data;
+        const tableBody = document.querySelector('#powerSourcesTable tbody');        
+        powerSources.forEach(source => {
+            const row = tableBody.insertRow();
+            
+            const assetIdCell = row.insertCell(0);
+            assetIdCell.textContent = source.ASSET_ID;
+            
+            const currentRatingCell = row.insertCell(1);
+            currentRatingCell.textContent = source.CURRENT_RATING;
+            
+            const typeCell = row.insertCell(2);
+            typeCell.textContent = source.POWER_SOURCE_TYPE;
+            
+            const voltageCell = row.insertCell(3);
+            voltageCell.textContent = source.VOLTAGE;
+            
+            const actionsCell = row.insertCell(4);
+            actionsCell.innerHTML = `
+                <button onclick="viewPowerSourceDetails(${source.ASSET_ID})">View Details</button>
+            `;
+        });
+    } catch (error) {
+        console.error('Error fetching power sources:', error);
+    }
 }
+
 
 // Function to view cabling for a specific branch
-function viewBranchCabling(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const cables = [];
+async function viewBranchCabling(branch) {
+    const branchId = branch.BRANCH_ID;
     
-    const tableBody = document.querySelector('#cablingTable tbody');
-    
-    cables.forEach(cable => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td>${cable.cable_id}</td>
-            <td>${cable.length}m</td>
-            <td>${cable.cable_type}</td>
-            <td>
-                <button onclick="editCable(${cable.cable_id})">Update</button>
-                <button onclick="deleteCable(${cable.cable_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
+    const response = await fetch(`/api/branches/${branchId}/cabling`, {
+        method: 'GET'
     });
+    
+    try {
+        const responseData = await response.json();
+        const cabling = responseData.data;
+        const tableBody = document.querySelector('#cablingTable tbody');        
+        cabling.forEach(cable => {
+            const row = tableBody.insertRow();
+            
+            const cableIdCell = row.insertCell(0);
+            cableIdCell.textContent = cable.CABLE_ID;
+            
+            const lengthCell = row.insertCell(1);
+            lengthCell.textContent = cable.LENGTH;
+            
+            const typeCell = row.insertCell(2);
+            typeCell.textContent = cable.CABLE_TYPE;
+            
+            const actionsCell = row.insertCell(3);
+            actionsCell.innerHTML = `
+                <button onclick="viewCablingDetails(${cable.CABLE_ID})">View Details</button>
+            `;
+        });
+    } catch (error) {
+        console.error('Error fetching cabling details:', error);
+    }
 }
+
 
 // Function to view power cabling for a specific branch
-function viewBranchPowerCabling(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const powerCables = [];
+async function viewBranchPowerCabling(branch) {
+    const branchId = branch.BRANCH_ID;
     
-    const tableBody = document.querySelector('#powerCablingTable tbody');
-    
-    powerCables.forEach(cable => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td>${cable.cable_id}</td>
-            <td>${cable.length}m</td>
-            <td>${cable.current_rating}A</td>
-            <td>${cable.cable_type}</td>
-            <td>
-                <button onclick="editPowerCable(${cable.cable_id})">Update</button>
-                <button onclick="deletePowerCable(${cable.cable_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
+    const response = await fetch(`/api/branches/${branchId}/power-cabling`, {
+        method: 'GET'
     });
+    
+    try {
+        const responseData = await response.json();
+        const powerCabling = responseData.data;
+        
+        const tableBody = document.querySelector('#powerCablingTable tbody');        
+        powerCabling.forEach(cable => {
+            const row = tableBody.insertRow();
+            
+            const cableIdCell = row.insertCell(0);
+            cableIdCell.textContent = cable.CABLE_ID;
+            
+            const lengthCell = row.insertCell(1);
+            lengthCell.textContent = cable.LENGTH;
+            
+            const ratingCell = row.insertCell(2);
+            ratingCell.textContent = cable.CURRENT_RATING;
+            
+            const typeCell = row.insertCell(3);
+            typeCell.textContent = cable.CABLE_TYPE;
+            
+            const actionsCell = row.insertCell(4);
+            actionsCell.innerHTML = `
+                <button onclick="viewPowerCablingDetails(${cable.CABLE_ID})">View Details</button>
+            `;
+        });
+    } catch (error) {
+        console.error('Error fetching power cabling details:', error);
+    }
 }
+
 
 // Function to view data cabling for a specific branch
-function viewBranchDataCabling(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const dataCables = [];
+async function viewBranchDataCabling(branch) {
+    const branchId = branch.BRANCH_ID;
     
-    const tableBody = document.querySelector('#dataCablingTable tbody');
-    
-    dataCables.forEach(cable => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td>${cable.cable_id}</td>
-            <td>${cable.length}m</td>
-            <td>${cable.bandwidth}Mbps</td>
-            <td>${cable.cable_type}</td>
-            <td>
-                <button onclick="editDataCable(${cable.cable_id})">Update</button>
-                <button onclick="deleteDataCable(${cable.cable_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
+    const response = await fetch(`/api/branches/${branchId}/data-cabling`, {
+        method: 'GET'
     });
+    
+    try {
+        const responseData = await response.json();
+        const dataCabling = responseData.data;
+        
+        const tableBody = document.querySelector('#dataCablingTable tbody');        
+        dataCabling.forEach(cable => {
+            const row = tableBody.insertRow();
+            
+            const cableIdCell = row.insertCell(0);
+            cableIdCell.textContent = cable.CABLE_ID;
+            
+            const lengthCell = row.insertCell(1);
+            lengthCell.textContent = cable.LENGTH;
+            
+            const bandwidthCell = row.insertCell(2);
+            bandwidthCell.textContent = cable.BANDWIDTH;
+            
+            const typeCell = row.insertCell(3);
+            typeCell.textContent = cable.CABLE_TYPE;
+            
+            const actionsCell = row.insertCell(4);
+            actionsCell.innerHTML = `
+                <button onclick="viewDataCablingDetails(${cable.CABLE_ID})">View Details</button>
+            `;
+        });
+    } catch (error) {
+        console.error('Error fetching data cabling details:', error);
+    }
 }
+
 
 // Function to view servers for a specific branch
-function viewBranchServers(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const servers = [];
+async function viewBranchServers(branch) {
+    const branchId = branch.BRANCH_ID;
     
-    const tableBody = document.querySelector('#serversTable tbody');
-    
-    servers.forEach(server => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td>${server.asset_id}</td>
-            <td>${server.server_type}</td>
-            <td>${server.ip_address}</td>
-            <td>${server.rack_location}</td>
-            <td>
-                <button onclick="editServer(${server.asset_id})">Update</button>
-                <button onclick="deleteServer(${server.asset_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
+    const response = await fetch(`/api/branches/${branchId}/servers`, {
+        method: 'GET'
     });
+    
+    try {
+        const responseData = await response.json();
+        const servers = responseData.data;
+        
+        const tableBody = document.querySelector('#serversTable tbody');        
+        servers.forEach(server => {
+            const row = tableBody.insertRow();
+            
+            const assetIdCell = row.insertCell(0);
+            assetIdCell.textContent = server.ASSET_ID;
+            
+            const typeCell = row.insertCell(1);
+            typeCell.textContent = server.SERVER_TYPE;
+            
+            const ipCell = row.insertCell(2);
+            ipCell.textContent = server.IP_ADDRESS;
+            
+            const rackLocationCell = row.insertCell(3);
+            rackLocationCell.textContent = server.RACK_LOCATION;
+            
+            const actionsCell = row.insertCell(4);
+            actionsCell.innerHTML = `
+                <button onclick="viewServerDetails(${server.ASSET_ID})">View Details</button>
+            `;
+        });
+    } catch (error) {
+        console.error('Error fetching server details:', error);
+    }
 }
+
 
 // Function to view storage for a specific branch
-function viewBranchStorage(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const storageItems = [];
+async function viewBranchStorage(branch) {
+    const branchId = branch.BRANCH_ID;
     
-    const tableBody = document.querySelector('#storageTable tbody');
-    
-    storageItems.forEach(storage => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td>${storage.asset_id}</td>
-            <td>${storage.capacity}GB</td>
-            <td>${storage.storage_type}</td>
-            <td>${storage.rack_location}</td>
-            <td>
-                <button onclick="editStorage(${storage.asset_id})">Update</button>
-                <button onclick="deleteStorage(${storage.asset_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
+    const response = await fetch(`/api/branches/${branchId}/storage`, {
+        method: 'GET'
     });
+    
+    try {
+        const responseData = await response.json();
+        const storage = responseData.data;
+        
+        const tableBody = document.querySelector('#storageTable tbody');        
+        storage.forEach(storageItem => {
+            const row = tableBody.insertRow();
+            
+            const assetIdCell = row.insertCell(0);
+            assetIdCell.textContent = storageItem.ASSET_ID;
+            
+            const capacityCell = row.insertCell(1);
+            capacityCell.textContent = storageItem.CAPACITY;
+            
+            const typeCell = row.insertCell(2);
+            typeCell.textContent = storageItem.STORAGE_TYPE;
+            
+            const rackLocationCell = row.insertCell(3);
+            rackLocationCell.textContent = storageItem.RACK_LOCATION;
+            
+            const actionsCell = row.insertCell(4);
+            actionsCell.innerHTML = `
+                <button onclick="viewStorageDetails(${storageItem.ASSET_ID})">View Details</button>
+            `;
+        });
+    } catch (error) {
+        console.error('Error fetching storage details:', error);
+    }
 }
 
+
 // Function to view racks for a specific branch
-function viewBranchRacks(branchId, branchClass = '') {
-    // In a real application, this would be an API call to fetch data
-    const racks = [];
+async function viewBranchRacks(branch) {
+    const branchId = branch.BRANCH_ID;
     
-    const tableBody = document.querySelector('#racksTable tbody');
-    
-    racks.forEach(rack => {
-        const row = document.createElement('tr');
-        if (branchClass) {
-            row.classList.add(branchClass);
-        }
-        row.innerHTML = `
-            <td>${rack.rack_id}</td>
-            <td>${rack.size}U</td>
-            <td>${rack.location}</td>
-            <td>
-                <button onclick="editRack(${rack.rack_id})">Update</button>
-                <button onclick="deleteRack(${rack.rack_id})">Delete</button>
-            </td>
-        `;
-        tableBody.appendChild(row);
+    const response = await fetch(`/api/branches/${branchId}/racks`, {
+        method: 'GET'
     });
+    
+    try {
+        const responseData = await response.json();
+        const racks = responseData.data;
+        
+        const tableBody = document.querySelector('#racksTable tbody');        
+        racks.forEach(rack => {
+            const row = tableBody.insertRow();
+            
+            const rackIdCell = row.insertCell(0);
+            rackIdCell.textContent = rack.RACK_ID;
+            
+            const sizeCell = row.insertCell(1);
+            sizeCell.textContent = rack.RACK_SIZE;
+            
+            const locationCell = row.insertCell(2);
+            locationCell.textContent = rack.RACK_LOCATION;
+            
+            const actionsCell = row.insertCell(3);
+            actionsCell.innerHTML = `
+                <button onclick="viewRackDetails(${rack.RACK_ID})">View Details</button>
+            `;
+        });
+    } catch (error) {
+        console.error('Error fetching rack details:', error);
+    }
 }
+
 
 // Function to view data for a specific branch
 function viewBranchData() {
-    // Add a class to differentiate data from different branches
-    const rowClass = isFirstBranch ? 'branch1-data' : 'branch2-data';
-    
-    window.branches.forEach(branch => {
-        branchId = branch.BRANCH_ID;
-        viewBranchAssets(branchId, rowClass);
-        viewBranchEmployees(branchId, rowClass);
-        viewBranchMaintenance(branchId, rowClass);
-        viewBranchRackAssets(branchId, rowClass);
-        viewBranchPowerSources(branchId, rowClass);
-        viewBranchCabling(branchId, rowClass);
-        viewBranchPowerCabling(branchId, rowClass);
-        viewBranchDataCabling(branchId, rowClass);
-        viewBranchServers(branchId, rowClass);
-        viewBranchStorage(branchId, rowClass);
-        viewBranchRacks(branchId, rowClass);
-    })
-    // Fetch and display all branch-specific data
-
+    window.branches.forEach(selectedBranch => {
+        // Fetch and display data for the selected branch
+        viewBranchAssets(selectedBranch);
+        viewBranchEmployees(selectedBranch);
+        viewBranchMaintenance(selectedBranch);
+        viewBranchRackAssets(selectedBranch);
+        viewBranchPowerSources(selectedBranch);
+        viewBranchCabling(selectedBranch);
+        viewBranchPowerCabling(selectedBranch);
+        viewBranchDataCabling(selectedBranch);
+        viewBranchServers(selectedBranch);
+        viewBranchStorage(selectedBranch);
+        viewBranchRacks(selectedBranch);
+    });
 }
 
 // Function to clear all tables
@@ -1166,27 +1238,9 @@ function fetchAndDisplayUsers() {
 
 // Function to update all tables
 function updateTables() {
-
-    // Clear all tables first
     clearAllTables();
     populateBranchesTable();
-
-    
-    window.branches.forEach(selectedBranch => {
-        // Fetch and display data for the selected branch
-        viewBranchAssets(selectedBranch);
-        viewBranchEmployees(selectedBranch, '');
-        viewBranchMaintenance(selectedBranch, '');
-        viewBranchRackAssets(selectedBranch, '');
-        viewBranchPowerSources(selectedBranch, '');
-        viewBranchCabling(selectedBranch, '');
-        viewBranchPowerCabling(selectedBranch, '');
-        viewBranchDataCabling(selectedBranch, '');
-        viewBranchServers(selectedBranch, '');
-        viewBranchStorage(selectedBranch, '');
-        viewBranchRacks(selectedBranch, '');
-    });
-    // Show all sections
+    viewBranchData();
     showAllSections();
 }
 
@@ -1387,7 +1441,6 @@ async function applyBranchSelection() {
         if (!value) return;
         // Get the logical operator from the previous separator (if any)
         const logicalOperator = index > 0 ? separators[index - 1].getAttribute('data-operator') : "AND";
-        console.log(logicalOperator);
         conditions.push({
             attribute,
             operator,

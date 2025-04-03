@@ -181,6 +181,229 @@ async function getAssetsByBranch(branchId) {
     }
 }
 
+async function getMaintenanceByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT m.record_id, m.update_specs, m.asset_maintained, m.employee_id
+                     FROM Maintenance_Record m
+                     JOIN Asset a ON m.asset_maintained = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Maintenance Record table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching maintenance records:', err);
+        return [];
+    }
+}
+
+async function getRackAssetsByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT ra.asset_id, ra.rack_location, ra.section_on_rack, ra.rack_unit_size, ra.power_source_id
+                     FROM Rack_Asset ra
+                     JOIN Asset a ON ra.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Rack Asset table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching rack assets:', err);
+        return [];
+    }
+}
+
+async function getPowerSourcesByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT ps.asset_id, ps.current_rating, ps.power_source_type, ps.voltage
+                     FROM Power_Source ps
+                     JOIN Asset a ON ps.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Power Source table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching power sources:', err);
+        return [];
+    }
+}
+
+async function getCablingByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT c.cable_id, c.length, c.cable_type
+                     FROM Cabling c
+                     JOIN Asset a ON c.cable_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                console.log(result);
+                return result.rows;
+            } catch (e) {
+                console.log('Cabling table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching cabling:', err);
+        return [];
+    }
+}
+
+async function getPowerCablingByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT pc.cable_id, pc.current_rating, pc.p_cable_type, c.length
+                     FROM Power_Cables pc
+                     JOIN Cabling c ON pc.cable_id = c.cable_id
+                     JOIN Asset a ON c.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Power Cabling table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching power cabling:', err);
+        return [];
+    }
+}
+
+async function getDataCablingByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT dc.cable_id, dc.bandwidth, dc.d_cable_type, c.length
+                     FROM Data_Cables dc
+                     JOIN Cabling c ON dc.cable_id = c.cable_id
+                     JOIN Asset a ON c.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Data Cabling table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching data cabling:', err);
+        return [];
+    }
+}
+
+async function getServersByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT d.asset_id, d.server_type, d.ip_address, ra.rack_location
+                     FROM Dserver d
+                     JOIN Rack_Asset ra ON d.asset_id = ra.asset_id
+                     JOIN Asset a ON ra.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Server table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching servers:', err);
+        return [];
+    }
+}
+
+async function getStorageByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT s.asset_id, s.capacity, s.storage_type, ra.rack_location
+                     FROM Storage s
+                     JOIN Rack_Asset ra ON s.asset_id = ra.asset_id
+                     JOIN Asset a ON ra.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                return result.rows;
+            } catch (e) {
+                console.log('Storage table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching storage:', err);
+        return [];
+    }
+}
+
+async function getRacksByBranch(branchId) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                const result = await connection.execute(
+                    `SELECT r.rack_location, r.rack_size
+                     FROM Rack r
+                     JOIN Rack_Asset ra ON r.rack_location = ra.rack_location
+                     JOIN Asset a ON ra.asset_id = a.asset_id
+                     WHERE a.branch_id = :branchId`,
+                    [branchId],
+                    { outFormat: oracledb.OUT_FORMAT_OBJECT }
+                );
+                console.log(result);
+                return result.rows;
+            } catch (e) {
+                console.log('Rack table access failed:', e.message);
+                return [];
+            }
+        });
+    } catch (err) {
+        console.error('Error fetching racks:', err);
+        return [];
+    }
+}
+
 // Add server (helper for addRackAsset)
 async function addServer(assetId, serverType, ipAddress) {
     try {
@@ -503,42 +726,6 @@ async function getEmployeesByBranch(branchId) {
     } catch (err) {
         console.error('Error fetching employees:', err);
         return [];
-    }
-}
-
-// Get employees by location
-async function getEmployeesByLocation(location) {
-    try {
-        return await withOracleDB(async (connection) => {
-            try {
-                // Query to fetch employees working in a branch at a specific location
-                const result = await connection.execute(
-                    `SELECT employees.employee_id, employees.name, branch.branch_name, branch.location
-                     FROM employees
-                     JOIN branch ON employees.branch_id = branch.branch_id
-                     WHERE branch.location = :location`,
-                    [location]
-                );
-                
-                // Check if we have results
-                if (result.rows && result.rows.length > 0) {
-                    return result.rows.map(row => ({
-                        employee_id: row[0],
-                        name: row[1],
-                        branch_name: row[2],
-                        location: row[3]
-                    }));
-                } else {
-                    return [];
-                }
-            } catch (e) {
-                console.log('Error fetching employees by location:', e.message);
-                return false;
-            }
-        });
-    } catch (err) {
-        console.error('Error getting employees by location:', err);
-        return false;
     }
 }
 
@@ -921,6 +1108,14 @@ module.exports = {
     addRack,
     addCabling,
     deleteEmployee,
-    searchBranches
-
+    searchBranches,
+    getMaintenanceByBranch,
+    getRackAssetsByBranch,
+    getPowerSourcesByBranch,
+    getCablingByBranch,
+    getPowerCablingByBranch,
+    getDataCablingByBranch,
+    getServersByBranch,
+    getStorageByBranch,
+    getRacksByBranch,
 }; 
