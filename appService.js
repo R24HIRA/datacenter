@@ -729,6 +729,42 @@ async function getEmployeesByBranch(branchId) {
     }
 }
 
+// Get employees by location
+async function getEmployeesByLocation(location) {
+    try {
+        return await withOracleDB(async (connection) => {
+            try {
+                // Query to fetch employees working in a branch at a specific location
+                const result = await connection.execute(
+                    `SELECT employees.employee_id, employees.name AS employee_name, branch.name AS branch_name, branch.location
+                    FROM Employees employees
+                    JOIN Branch branch ON employees.branch_id = branch.branch_id
+                    WHERE branch.location = :location`,
+                    [location]
+                );
+                
+                // Check if we have results
+                if (result.rows && result.rows.length > 0) {
+                    return result.rows.map(row => ({
+                        employee_id: row[0],
+                        name: row[1],
+                        branch_name: row[2],
+                        location: row[3]
+                    }));
+                } else {
+                    return [];
+                }
+            } catch (e) {
+                console.log('Error fetching employees by location:', e.message);
+                return false;
+            }
+        });
+    } catch (err) {
+        console.error('Error getting employees by location:', err);
+        return false;
+    }
+}
+
 // Add new employee
 async function addEmployee(jobTitle, branchId) {
     try {
@@ -872,7 +908,7 @@ async function searchBranches(conditions) {
 // Projection
 async function projection(relationName, selectedColumns) {
     try {
-        return await withDatabaseConnection(async (connection) => {
+        return await withOracleDB(async (connection) => {
             // Build the SQL query dynamically with the selected columns
             const columns = selectedColumns.join(', '); // Concatenate columns
             const query = `SELECT ${columns} FROM ${relationName}`;
@@ -1099,6 +1135,74 @@ async function addCabling(length, type, currentRating, pcableType, bandwidth, dc
     }
 }
 
+//GroupBy aggregation function
+async function maxVoltPowerSource() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT power_source_type, MAX(voltage) AS max_voltage
+             FROM Power_Source
+             GROUP BY power_source_type`,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return result.rows;
+    });
+}
+
+//GroupBy Aggregation with HAVING
+async function validBranch() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT branch_id AS valid_branch
+             FROM Employees
+             GROUP BY branch_id
+             HAVING COUNT(*) >= 2`,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return result.rows;
+    });
+}
+
+//Nested Aggregation with GROUPBY
+async function maxAverageVoltagePowerSource() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT power_source_type
+            FROM Power_Source
+            GROUP BY power_source_type
+            HAVING AVG(voltage) >= ALL (
+                SELECT AVG(voltage)
+                FROM Power_Source
+                GROUP BY power_source_type);`,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return result.rows;
+    });
+}
+
+//Division function
+async function allRackAssetEmployees() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT e.employee_id
+            FROM Employees e
+            WHERE NOT EXISTS (
+                SELECT ra.asset_id
+                FROM Rack_Asset ra
+                MINUS
+                SELECT w.asset_id
+                FROM works_on w
+                WHERE w.employee_id = e.employee_id);`,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return result.rows;
+    });
+}
+
+
 module.exports = {
     testOracleConnection,
     getAllBranches,
@@ -1113,6 +1217,13 @@ module.exports = {
     addRack,
     addCabling,
     deleteEmployee,
+    maxVoltPowerSource,
+    maxAverageVoltagePowerSource,
+    validBranch,
+    allRackAssetEmployees,
+    projection,
+    getEmployeesByLocation,
+    updateAsset,
     searchBranches,
     getMaintenanceByBranch,
     getRackAssetsByBranch,
