@@ -659,42 +659,41 @@ async function getAssetDetails(assetId) {
 }
 
 // Update asset
-async function updateAsset(assetId, status, lastServiceDate, installDate, branchId) {
+async function updateBranch(branchId, name, location) {
+    console.log(name);
+    
     try {
         return await withOracleDB(async (connection) => {
             try {
-                // Check if the asset exists
-                const checkAsset = await connection.execute(
-                    'SELECT 1 FROM Asset WHERE asset_id = :assetId',
-                    [assetId]
+                // Check if the branch exists
+                const checkBranch = await connection.execute(
+                    'SELECT 1 FROM Branch WHERE branch_id = :branchId',
+                    [branchId]
                 );
                 
-                if (checkAsset.rows.length === 0) {
-                    console.log('Asset not found');
-                    return false;  // Asset does not exist
+                if (checkBranch.rows.length === 0) {
+                    console.log('Branch not found');
+                    return false;  // Branch does not exist
                 }
-                
-                
-                // Update the asset
+
+                // Update the branch
                 const result = await connection.execute(
-                    `UPDATE Asset 
-                     SET status = :status, 
-                         last_service_date = TO_DATE(:lastServiceDate, 'YYYY-MM-DD'), 
-                         install_date = TO_DATE(:installDate, 'YYYY-MM-DD'), 
-                         branch_id = :branchId 
-                     WHERE asset_id = :assetId`,
-                    [status, lastServiceDate, installDate, branchId, assetId],
+                    `UPDATE Branch
+                     SET name = :name,
+                         location = :location
+                     WHERE branch_id = :branchId`,
+                    [name, location, branchId],
                     { autoCommit: true }
                 );
-                
+
                 return result.rowsAffected && result.rowsAffected > 0;
             } catch (e) {
-                console.log('Error updating asset:', e.message);
+                console.log('Error updating branch:', e.message);
                 return false;
             }
         });
     } catch (err) {
-        console.error('Error updating asset:', err);
+        console.error('Error updating branch:', err);
         return false;
     }
 }
@@ -1124,4 +1123,5 @@ module.exports = {
     getServersByBranch,
     getStorageByBranch,
     getRacksByBranch,
+    updateBranch
 }; 

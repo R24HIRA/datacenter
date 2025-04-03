@@ -75,22 +75,68 @@ function populateBranchesTable() {
 
     window.branches.forEach(branch => {
         const row = tableBody.insertRow();
-        
-        // Create and populate cells
+    
+        // Create and populate cells with input fields and default values
+    
+        // Branch ID (read-only)
         const idCell = row.insertCell(0);
-        idCell.textContent = branch.BRANCH_ID;
-        
+        const idInput = document.createElement('input');
+        idInput.type = 'text';
+        idInput.value = branch.BRANCH_ID;
+        idInput.disabled = true;  // Making it read-only (you can remove this line if you want it editable)
+        idCell.appendChild(idInput);
+    
+        // Branch Name (editable)
         const nameCell = row.insertCell(1);
-        nameCell.textContent = branch.NAME;
-        
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.value = branch.NAME;
+        nameCell.appendChild(nameInput);
+    
+        // Branch Location (editable)
         const locationCell = row.insertCell(2);
-        locationCell.textContent = branch.LOCATION;
-        
+        const locationInput = document.createElement('input');
+        locationInput.type = 'text';
+        locationInput.value = branch.LOCATION;
+        locationCell.appendChild(locationInput);
+    
         const actionsCell = row.insertCell(3);
         actionsCell.innerHTML = `
-            <button onclick="deleteBranch(${branch.BRANCH_ID}')">Delete branch</button>
+            <button onclick="updateBranchFromInput(${branch.BRANCH_ID}, this)">Update branch</button>
         `;
     });
+    
+}
+
+async function updateBranchFromInput(branchId, button) {
+    const row = button.closest('tr');  // Get the row that contains the clicked button
+    
+    // Find the input fields in that row
+    const nameInput = row.cells[1].querySelector('input');
+    const locationInput = row.cells[2].querySelector('input');
+    
+    const name = nameInput.value;
+    const location = locationInput.value;
+    const response = await fetch('/api/update-branch', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            branchId: branchId,
+            name: name,
+            location: location
+        })
+    });
+    
+    const responseData = await response.json();
+    fetchAllBranches();
+        
+        if (responseData.success) {
+            alert("Branch updated successfully");
+        } else {
+            alert("Branch updated failed");
+    }
 }
 
 

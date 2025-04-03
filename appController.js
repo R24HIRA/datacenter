@@ -276,7 +276,6 @@ router.post('/api/works-on', async (req, res) => {
 });
 
 router.post('/api/deleteEmployee', async (req, res) => {
-    console.log("endpoint reached");
 
     try {
         const { employee_id } = req.body;
@@ -289,6 +288,22 @@ router.post('/api/deleteEmployee', async (req, res) => {
     } catch (err) {
             console.error('Error deleting employee:', err);
             res.status(500).json({ success: false, error: 'Failed to delete employee' });
+    }
+});
+
+router.post('/api/update-branch', async (req, res) => {
+
+    try {
+        const { branchId, name, location } = req.body;
+        const result = await appService.updateBranch(branchId, name, location);
+        if (result) {
+            res.json({ success: true });
+        } else {
+            res.status(500).json({ success: false });
+        }
+    } catch (err) {
+            console.error('Error updating branch:', err);
+            res.status(500).json({ success: false, error: 'Failed to update branch' });
     }
 });
 
