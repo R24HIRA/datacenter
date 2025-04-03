@@ -1225,7 +1225,6 @@ module.exports = {
     projection,
     getEmployeesByLocation,
     updateAsset,
-    searchAssets,
     searchBranches,
     getMaintenanceByBranch,
     getRackAssetsByBranch,
