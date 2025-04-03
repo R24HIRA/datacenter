@@ -1509,22 +1509,182 @@ function addEventListeners() {
     if (addDateUpdateForm) {
         addDateUpdateForm.addEventListener('submit', addDateUpdate);
     }
+    
+    // Add change event for asset type dropdown to show/hide relevant fields
+    const assetTypeSelect = document.getElementById('assetType');
+    if (assetTypeSelect) {
+        assetTypeSelect.addEventListener('change', toggleAssetTypeFields);
+    }
+    
+    // Add change event for rack type dropdown to show/hide relevant fields
+    const rackTypeSelect = document.getElementById('rackType');
+    if (rackTypeSelect) {
+        rackTypeSelect.addEventListener('change', toggleRackAssetTypeFields);
+    }
+    
+    // Add change event for cabling type dropdown to show/hide relevant fields
+    const cablingTypeSelect = document.getElementById('cablingType');
+    if (cablingTypeSelect) {
+        cablingTypeSelect.addEventListener('change', toggleCablingTypeFields);
+    }
+    
+    // Add the employee works on form submission handler
+    const employeeWorksOnForm = document.getElementById('employeeWorksOnForm');
+    if (employeeWorksOnForm) {
+        employeeWorksOnForm.addEventListener('submit', assignEmployeeToAsset);
+    }
 }
+
+// Function to populate branch dropdowns in forms
+async function populateBranchDropdowns() {
+    try {
+        // We don't need to fetch branches again since fetchAllBranches already loaded them
+        // Just use the existing window.branches data
+        
+        // Get all branch dropdown elements
+        const assetBranchDropdown = document.getElementById('assetBranch');
+        const employeeBranchDropdown = document.getElementById('employeeBranch');
+        
+        // Clear and populate asset branch dropdown
+        if (assetBranchDropdown) {
+            assetBranchDropdown.innerHTML = '<option value="">Select Branch</option>';
+            
+            window.branches.forEach(branch => {
+                const option = document.createElement('option');
+                option.value = branch.BRANCH_ID;
+                option.textContent = `${branch.NAME} - ${branch.LOCATION}`;
+                assetBranchDropdown.appendChild(option);
+            });
+        }
+        
+        // Clear and populate employee branch dropdown
+        if (employeeBranchDropdown) {
+            employeeBranchDropdown.innerHTML = '<option value="">Select Branch</option>';
+            
+            window.branches.forEach(branch => {
+                const option = document.createElement('option');
+                option.value = branch.BRANCH_ID;
+                option.textContent = `${branch.NAME} - ${branch.LOCATION}`;
+                employeeBranchDropdown.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Error populating branch dropdowns:', error);
+    }
+}
+
+// Function to populate asset dropdown in the maintenance form
+async function populateAssetDropdown() {
+    try {
+        // We already have the branches data from fetchAllBranches
+        
+        // Get all assets across all branches
+        let allAssets = [];
+        
+        for (const branch of window.branches) {
+            const response = await fetch(`/api/branches/${branch.BRANCH_ID}/assets`, {
+                method: 'GET'
+            });
+            
+            const responseData = await response.json();
+            const branchAssets = responseData.data;
+            
+            // Add branch info to each asset for better display
+            branchAssets.forEach(asset => {
+                asset.branchName = branch.NAME;
+            });
+            
+            allAssets = [...allAssets, ...branchAssets];
+        }
+        
+        // Populate the asset dropdown
+        const assetDropdown = document.getElementById('assetMaintained');
+        
+        if (assetDropdown) {
+            assetDropdown.innerHTML = '<option value="">Select Asset</option>';
+            
+            allAssets.forEach(asset => {
+                const option = document.createElement('option');
+                option.value = asset.ASSET_ID;
+                option.textContent = `Asset ${asset.ASSET_ID} (${asset.STATUS}) - ${asset.branchName}`;
+                assetDropdown.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Error populating asset dropdown:', error);
+    }
+}
+
+// Function to populate employee dropdown in the maintenance form
+async function populateEmployeeDropdown() {
+    try {
+        // We already have the branches data from fetchAllBranches
+        
+        // Get all employees across all branches
+        let allEmployees = [];
+        
+        for (const branch of window.branches) {
+            const response = await fetch(`/api/branches/${branch.BRANCH_ID}/employees`, {
+                method: 'GET'
+            });
+            
+            const responseData = await response.json();
+            const branchEmployees = responseData.data;
+            
+            // Add branch info to each employee for better display
+            branchEmployees.forEach(employee => {
+                employee.branchName = branch.NAME;
+            });
+            
+            allEmployees = [...allEmployees, ...branchEmployees];
+        }
+        
+        // Populate the employee dropdown
+        const employeeDropdown = document.getElementById('maintenanceEmployee');
+        
+        if (employeeDropdown) {
+            employeeDropdown.innerHTML = '<option value="">Select Employee</option>';
+            
+            allEmployees.forEach(employee => {
+                const option = document.createElement('option');
+                option.value = employee.EMPLOYEE_ID;
+                option.textContent = `${employee.EMPLOYEE_ID} - ${employee.JOB_TITLE} (${employee.branchName})`;
+                employeeDropdown.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Error populating employee dropdown:', error);
+    }
+}
+
+// Modify the existing initPage function to call our populate functions
 async function initPage() {
     // Check database connection on page load
     checkDbConnection();
     
     // Set up periodic checking of the database connection (every 10 seconds)
     setInterval(checkDbConnection, 10000);
+    
+    // Fetch branches data first
     await fetchAllBranches();
+    
+    // Populate all tables with data
     populateAllTables();
+    
+    // Now populate dropdowns using the already loaded branches data
+    await populateBranchDropdowns();
+    await populateAssetDropdown();
+    await populateEmployeeDropdown();
+    
+    // Add event listeners for forms
     addEventListeners();    
-
 }
 
-// ---------------------------------------------------------------
-// Initializes the webpage functionalities.
-// Add or remove event listeners based on the desired functionalities.
-window.onload = function() {
+// Call initPage when the document is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize the page
     initPage();
-}; 
+    
+    // Default to viewing the first tab
+    document.getElementById('viewTab').style.display = 'block';
+}); 
