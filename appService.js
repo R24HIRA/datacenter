@@ -188,15 +188,16 @@ async function getMaintenanceByBranch(branchId) {
                 const result = await connection.execute(
                     `SELECT m.record_id, m.update_specs, m.asset_maintained, m.employee_id
                      FROM Maintenance_Record m
-                     JOIN Asset a ON m.asset_maintained = a.asset_id
-                     WHERE a.branch_id = :branchId`,
+                     JOIN Employees e ON m.employee_id = e.employee_id
+                     JOIN Branch b ON e.branch_id = b.branch_id
+                     WHERE b.branch_id = :branchId`,
                     [branchId],
                     { outFormat: oracledb.OUT_FORMAT_OBJECT }
                 );
                 return result.rows;
             } catch (e) {
                 console.log('Maintenance Record table access failed:', e.message);
-                return [];
+                throw e;
             }
         });
     } catch (err) {
@@ -787,6 +788,7 @@ async function addEmployee(jobTitle, branchId) {
 }
 
 async function deleteEmployee(employeeId) {
+    console.log(employeeId);
     try {
         return await withOracleDB(async (connection) => {
             try {
@@ -801,12 +803,19 @@ async function deleteEmployee(employeeId) {
                     return false; // Employee does not exist
                 }
 
-                // Delete the employee
+                await connection.execute(
+                    `DELETE FROM works_on WHERE employee_id = :employeeId`,
+                    [employeeId]
+                );
+
+                // 2. Delete the employee record from the Employees table
                 const result = await connection.execute(
                     `DELETE FROM Employees WHERE employee_id = :employeeId`,
-                    [employeeId],
-                    { autoCommit: true }
+                    [employeeId]
                 );
+
+                // Commit the transaction to make the changes permanent
+                await connection.execute('COMMIT');
 
                 return result.rowsAffected && result.rowsAffected > 0;
             } catch (e) {
@@ -849,9 +858,6 @@ async function searchBranches(conditions) {
             }
     
             // Execute the query with dynamically added conditions and bind variables
-            console.log(query); // For debugging, you can log the query to see the final query string
-            console.log(values); // For debugging, log the values to ensure the bind variables are correctly mapped
-    
             const result = await connection.execute(query, values, { outFormat: oracledb.OUT_FORMAT_OBJECT });
     
             console.log(result); // For debugging, you can log the result to check the outcome

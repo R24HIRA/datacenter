@@ -85,6 +85,7 @@ router.get('/api/branches/:id/assets', async (req, res) => {
 router.get('/api/branches/:id/maintenance', async (req, res) => {
     try {
         const branchId = req.params.id;
+        console.log(branchId);
         const maintenanceRecords = await appService.getMaintenanceByBranch(branchId);
         res.json({ data: maintenanceRecords });
     } catch (err) {

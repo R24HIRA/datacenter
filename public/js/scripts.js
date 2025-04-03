@@ -488,10 +488,13 @@ async function deleteEmployee(employee_id) {
     if (responseData.success) {
         messageElement.textContent = "Employee deleted successfully!";
         messageElement.style.color = 'green';
-
-        const branchIdValue = document.getElementById('employeeBranch').value;
-        const branchName = selectedBranchText.replace('Branch: ', '');
-        viewBranchEmployees(branch);
+        const tableBody = document.querySelector(`#employeesTable tbody`);
+        if (tableBody) {
+            tableBody.innerHTML = '';
+        }
+        window.branches.forEach(branch => {
+            viewBranchEmployees(branch)
+        });
     } else {
         messageElement.textContent = "Error adding employee!";
         messageElement.style.color = 'red';
