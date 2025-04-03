@@ -533,7 +533,7 @@ async function addAsset(status, lastServiceDate, installDate, branchId, assetTyp
                 let installerExists = false;
                 try {
                     const checkInstaller = await connection.execute(
-                        'SELECT 1 FROM Installer WHERE install_date = :installDate',
+                        'SELECT 1 FROM Installer WHERE install_date = TO_DATE(:installDate), `YYYY-MM-DD`)',
                         [installDate]
                     );
                     installerExists = checkInstaller.rows.length > 0;
@@ -545,7 +545,7 @@ async function addAsset(status, lastServiceDate, installDate, branchId, assetTyp
                 if (!installerExists) {
                     try {
                         await connection.execute(
-                            'INSERT INTO Installer (install_date, supplier) VALUES (:installDate, \'Unknown\')',
+                            'INSERT INTO Installer (install_date, supplier) VALUES (TO_DATE(:installDate), `YYYY-MM-DD`), \'Unknown\')',
                             [installDate],
                             { autoCommit: true }
                         );
@@ -576,7 +576,7 @@ async function addAsset(status, lastServiceDate, installDate, branchId, assetTyp
                 // Insert the asset
                 const result = await connection.execute(
                     `INSERT INTO Asset (status, last_service_date, install_date, branch_id) 
-                     VALUES (:status, :lastServiceDate, :installDate, :branchId)
+                     VALUES (:status, TO_DATE(:lastServiceDate, 'YYYY-MM-DD'), :TO_DATE(:installDate, 'YYYY-MM-DD'), :branchId)
                      RETURNING asset_id INTO :id`,
                      {
                         status,
@@ -678,8 +678,8 @@ async function updateAsset(assetId, status, lastServiceDate, installDate, branch
                 const result = await connection.execute(
                     `UPDATE Asset 
                      SET status = :status, 
-                         last_service_date = :lastServiceDate, 
-                         install_date = :installDate, 
+                         last_service_date = TO_DATE(:lastServiceDate, 'YYYY-MM-DD'), 
+                         install_date = TO_DATE(:installDate, 'YYYY-MM-DD'), 
                          branch_id = :branchId 
                      WHERE asset_id = :assetId`,
                     [status, lastServiceDate, installDate, branchId, assetId],
@@ -921,7 +921,7 @@ async function addMaintenanceRecord(updateSpecs, assetMaintained, employeeID, up
                 if (!dateExist) {
                     try {
                         await connection.execute(
-                            'INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES (:updateSpecs, :assetMaintained, :updateDate)',
+                            'INSERT INTO DateUpdated (update_specs, asset_maintained, update_date) VALUES (:updateSpecs, :assetMaintained, TO_DATE(:updateDate, `YYYY-MM-DD`))',
                             [updateSpecs, assetMaintained, updateDate],
                             { autoCommit: true }
                         );
