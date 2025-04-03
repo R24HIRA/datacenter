@@ -32,7 +32,9 @@
 
     <!-- Branches table - displays all branches in the system -->
         <div class="section">
-            <h2 class="section-title">Branches</h2>
+            <h2 class="section-title">Branches
+                <button id="validBranchButton" class="action-button" onclick="validBranch()">Branches with ≥ 2 Employees</button>
+            </h2>
             
             <!-- Selection for Branches -->
             <div class="selection-controls">
@@ -176,7 +178,9 @@
 
     <!-- Rack Assets detail view -->
             <div class="section" id="rackAssetsSection">
-                <h2 class="section-title">Rack Assets in Selected Branch</h2>
+                <h2 class="section-title">Rack Assets in Selected Branch
+                    <button id="allRackAssetEmployeesButton" class="action-button" onclick="allRackAssetEmployees()">Employees on All Rack Assets</button>
+                </h2>
                 <div class="table-container">
                     <table id="rackAssetTable">
         <thead>
@@ -197,7 +201,10 @@
             
             <!-- Power Sources table -->
             <div class="section" id="powerSourcesSection">
-                <h2 class="section-title">Power Sources in Selected Branch</h2>
+                <h2 class="section-title">Power Sources in Selected Branch
+                    <button id="maxVoltPowerButton" class="action-button" onclick="maxVoltPowerSource()">Max Voltage by Type</button>
+                    <button id="maxAverageVoltageButton" class="action-button" onclick="maxAverageVoltagePowerSource()">Type with Highest Avg Voltage</button>
+                </h2>
                 <div class="table-container">
                     <table id="powerSourcesTable">
                         <thead>
@@ -679,5 +686,13 @@
 
     <!-- External JavaScript file that handles all API calls -->
     <script src="js/scripts.js"></script>
+
+    <!-- Add a modal for displaying results -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <span id="closeModalButton" class="close" onclick="closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
 </body>
 </html> 

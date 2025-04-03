@@ -1703,6 +1703,225 @@ async function populateEmployeeDropdown() {
     }
 }
 
+// Function to get max voltage for each power source type (GroupBy aggregation)
+async function maxVoltPowerSource() {
+    console.log('maxVoltPowerSource function called');
+    try {
+        const response = await fetch('/api/stats/max-voltage', {
+            method: 'GET'
+        });
+        
+        const responseData = await response.json();
+        const results = responseData.data;
+        
+        // Show the results in a modal
+        const modalContent = document.getElementById('modalContent');
+        modalContent.innerHTML = '<h3>Maximum Voltage by Power Source Type</h3>';
+        
+        const table = document.createElement('table');
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Power Source Type</th>
+                    <th>Maximum Voltage</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        `;
+        
+        const tableBody = table.querySelector('tbody');
+        results.forEach(result => {
+            const row = tableBody.insertRow();
+            
+            const typeCell = row.insertCell(0);
+            typeCell.textContent = result.POWER_SOURCE_TYPE;
+            typeCell.style.color = 'black';
+            
+            const voltageCell = row.insertCell(1);
+            voltageCell.textContent = result.MAX_VOLTAGE;
+            voltageCell.style.color = 'black';
+        });
+        
+        modalContent.appendChild(table);
+        
+        // Show the modal
+        document.getElementById('resultModal').style.display = 'block';
+    } catch (error) {
+        console.error('Error fetching max voltage data:', error);
+        alert('Error fetching max voltage data. See console for details.');
+    }
+}
+
+// Function to get valid branches with at least 2 employees (GroupBy with HAVING)
+async function validBranch() {
+    console.log('validBranch function called');
+    try {
+        const response = await fetch('/api/stats/valid-branches', {
+            method: 'GET'
+        });
+        
+        const responseData = await response.json();
+        const results = responseData.data;
+        
+        // Show the results in a modal
+        const modalContent = document.getElementById('modalContent');
+        modalContent.innerHTML = '<h3>Branches with 2 or More Employees</h3>';
+        
+        const table = document.createElement('table');
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Branch ID</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        `;
+        
+        const tableBody = table.querySelector('tbody');
+        results.forEach(result => {
+            const row = tableBody.insertRow();
+            
+            const branchCell = row.insertCell(0);
+            branchCell.textContent = result.VALID_BRANCH;
+            branchCell.style.color = 'black';
+        });
+        
+        modalContent.appendChild(table);
+        
+        // Show the modal
+        document.getElementById('resultModal').style.display = 'block';
+    } catch (error) {
+        console.error('Error fetching valid branch data:', error);
+        alert('Error fetching valid branch data. See console for details.');
+    }
+}
+
+// Function to get power source type with highest average voltage (Nested Aggregation)
+async function maxAverageVoltagePowerSource() {
+    console.log('maxAverageVoltagePowerSource function called');
+    try {
+        const response = await fetch('/api/stats/max-average-voltage', {
+            method: 'GET'
+        });
+        
+        const responseData = await response.json();
+        const results = responseData.data;
+        
+        // Show the results in a modal
+        const modalContent = document.getElementById('modalContent');
+        modalContent.innerHTML = '<h3>Power Source Type with Highest Average Voltage</h3>';
+        
+        const table = document.createElement('table');
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Power Source Type</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        `;
+        
+        const tableBody = table.querySelector('tbody');
+        results.forEach(result => {
+            const row = tableBody.insertRow();
+            
+            const typeCell = row.insertCell(0);
+            typeCell.textContent = result.POWER_SOURCE_TYPE;
+            typeCell.style.color = 'black';
+        });
+        
+        modalContent.appendChild(table);
+        
+        // Show the modal
+        document.getElementById('resultModal').style.display = 'block';
+    } catch (error) {
+        console.error('Error fetching max average voltage data:', error);
+        alert('Error fetching max average voltage data. See console for details.');
+    }
+}
+
+// Function to get all employees who have worked on all rack assets (Division)
+async function allRackAssetEmployees() {
+    console.log('allRackAssetEmployees function called');
+    try {
+        const response = await fetch('/api/stats/rack-asset-workers', {
+            method: 'GET'
+        });
+        
+        const responseData = await response.json();
+        const results = responseData.data;
+        
+        // Show the results in a modal
+        const modalContent = document.getElementById('modalContent');
+        modalContent.innerHTML = '<h3>Employees Who Have Worked on All Rack Assets</h3>';
+        
+        const table = document.createElement('table');
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        `;
+        
+        const tableBody = table.querySelector('tbody');
+        results.forEach(result => {
+            const row = tableBody.insertRow();
+            
+            const idCell = row.insertCell(0);
+            idCell.textContent = result.EMPLOYEE_ID;
+            idCell.style.color = 'black';
+        });
+        
+        modalContent.appendChild(table);
+        
+        // Show the modal
+        document.getElementById('resultModal').style.display = 'block';
+    } catch (error) {
+        console.error('Error fetching employees data:', error);
+        alert('Error fetching employees data. See console for details.');
+    }
+}
+
+// Function to close the modal
+function closeModal() {
+    document.getElementById('resultModal').style.display = 'none';
+}
+
+// Add event listeners for the new buttons
+function addCustomButtonListeners() {
+    // Add button event listeners if elements exist
+    const maxVoltPowerButton = document.getElementById('maxVoltPowerButton');
+    if (maxVoltPowerButton) {
+        maxVoltPowerButton.addEventListener('click', maxVoltPowerSource);
+    }
+    
+    const validBranchButton = document.getElementById('validBranchButton');
+    if (validBranchButton) {
+        validBranchButton.addEventListener('click', validBranch);
+    }
+    
+    const maxAverageVoltageButton = document.getElementById('maxAverageVoltageButton');
+    if (maxAverageVoltageButton) {
+        maxAverageVoltageButton.addEventListener('click', maxAverageVoltagePowerSource);
+    }
+    
+    const allRackAssetEmployeesButton = document.getElementById('allRackAssetEmployeesButton');
+    if (allRackAssetEmployeesButton) {
+        allRackAssetEmployeesButton.addEventListener('click', allRackAssetEmployees);
+    }
+
+    const closeModalButton = document.getElementById('closeModalButton');
+    if (closeModalButton) {
+        closeModalButton.addEventListener('click', closeModal);
+    }
+}
+
 // Modify the existing initPage function to call our populate functions
 async function initPage() {
     // Check database connection on page load
@@ -1724,6 +1943,9 @@ async function initPage() {
     
     // Add event listeners for forms
     addEventListeners();    
+    
+    // Add our custom button listeners
+    addCustomButtonListeners();
 }
 
 // Call initPage when the document is loaded

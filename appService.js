@@ -1187,13 +1187,15 @@ async function maxAverageVoltagePowerSource() {
 async function allRackAssetEmployees() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT power_source_type
-             FROM Power_Source
-             GROUP BY power_source_type
-             HAVING AVG(voltage) >= ALL (
-                 SELECT AVG(voltage)
-                 FROM Power_Source
-                 GROUP BY power_source_type
+            `SELECT e.employee_id
+             FROM Employees e
+             WHERE NOT EXISTS (
+                 SELECT asset_id
+                 FROM Rack_Asset
+                 MINUS
+                 SELECT w.asset_id
+                 FROM works_on w
+                 WHERE w.employee_id = e.employee_id
              )`,
             [],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
