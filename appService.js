@@ -661,7 +661,7 @@ async function getAssetDetails(assetId) {
 // Update asset
 async function updateBranch(branchId, name, location) {
     console.log(name);
-    
+
     try {
         return await withOracleDB(async (connection) => {
             try {
@@ -1223,7 +1223,6 @@ module.exports = {
     allRackAssetEmployees,
     projection,
     getEmployeesByLocation,
-    updateAsset,
     searchBranches,
     getMaintenanceByBranch,
     getRackAssetsByBranch,
