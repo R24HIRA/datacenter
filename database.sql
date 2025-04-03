@@ -54,7 +54,10 @@ CREATE TABLE has_access (
 
 CREATE TABLE Cabling (
     cable_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    length INTEGER
+    length INTEGER,
+    branch_id INTEGER,
+    FOREIGN KEY (branch_id) REFERENCES Branch(branch_id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE Branch (
@@ -230,16 +233,16 @@ INSERT INTO has_access (username, asset_id) VALUES ('engineer2', 3);
 INSERT INTO has_access (username, asset_id) VALUES ('engineer3', 5);
 INSERT INTO has_access (username, asset_id) VALUES ('engineer1', 8);
 
-INSERT INTO Cabling (length) VALUES (10);
-INSERT INTO Cabling (length) VALUES (15);
-INSERT INTO Cabling (length) VALUES (20);
-INSERT INTO Cabling (length) VALUES (25);
-INSERT INTO Cabling (length) VALUES (30);
-INSERT INTO Cabling (length) VALUES (30);
-INSERT INTO Cabling (length) VALUES (60);
-INSERT INTO Cabling (length) VALUES (20);
-INSERT INTO Cabling (length) VALUES (10);
-INSERT INTO Cabling (length) VALUES (30);
+INSERT INTO Cabling (length, branch_id) VALUES (10, 1);
+INSERT INTO Cabling (length, branch_id) VALUES (15, 2);
+INSERT INTO Cabling (length, branch_id) VALUES (20, 3);
+INSERT INTO Cabling (length, branch_id) VALUES (25, 4);
+INSERT INTO Cabling (length, branch_id) VALUES (30, 5);
+INSERT INTO Cabling (length, branch_id) VALUES (30, 1);
+INSERT INTO Cabling (length, branch_id) VALUES (60, 2);
+INSERT INTO Cabling (length, branch_id) VALUES (20, 3);
+INSERT INTO Cabling (length, branch_id) VALUES (10, 4);
+INSERT INTO Cabling (length, branch_id) VALUES (30, 5);
 
 INSERT INTO Branch (name, location) VALUES ('Main Branch', 'Toronto');
 INSERT INTO Branch (name, location) VALUES ('Lower Mainland', 'Vancouver');
